@@ -12,6 +12,7 @@ import StickyCta from "@/components/StickyCta";
 import ScrollReveal from "@/components/ScrollReveal";
 import PhotoCarousel from "@/components/PhotoCarousel";
 import PhotoCardCarousel from "@/components/PhotoCardCarousel";
+import HowToSchema from "@/components/HowToSchema";
 
 const STEPS = [
   {
@@ -113,6 +114,7 @@ export default function HomePage() {
   const live = onlineBookingLive();
   return (
     <>
+      <HowToSchema />
       <Header />
 
       <Hero />
@@ -133,10 +135,12 @@ export default function HomePage() {
         <div className="wrap">
           <div className="section-head reveal">
             <span className="eyebrow">Why cedar soak</span>
-            <h2>More than a hot tub &mdash; a retreat delivered to you.</h2>
+            <h2>Where can I rent a hot tub for a weekend in Dayton?</h2>
             <p className="sub">
-              From the handcrafted cedar atmosphere to the personalized setup, every detail is designed to make your
-              weekend feel effortless.
+              Cedar Soak Co. rents luxury mobile cedar hot tubs in Dayton, Ohio, delivered to your backyard. Fall Soak
+              is 2 nights for $549, Cedar Soak is 3 nights for $747, extra nights are $249, and a $249 deposit locks
+              your dates. Delivery, setup, a personal walkthrough, and pickup are included within 15 miles of Oakwood,
+              OH.
             </p>
           </div>
 
@@ -149,7 +153,7 @@ export default function HomePage() {
         <div className="wrap">
           <div className="section-head reveal">
             <span className="eyebrow">The process</span>
-            <h2>Five steps between you and the water.</h2>
+            <h2>How does renting a cedar hot tub work?</h2>
             <p className="sub">
               No plumbing, no permits, no guesswork &mdash; we handle the setup so your weekend starts the moment we
               drive away.
@@ -198,7 +202,7 @@ export default function HomePage() {
                         <PhotoCarousel />
             <div className="editorial-copy">
               <span className="eyebrow">Built to last</span>
-              <h2>Handcrafted, banded, and built for the backyard.</h2>
+              <h2>What is a Cedar Soak tub made of?</h2>
               <p>
                 Every Cedar Soak tub is built from solid cedar staves and wrapped in stainless bands,
                 then wood-fired to a perfect soak. It&apos;s the same craftsmanship you&apos;d find at
@@ -233,7 +237,7 @@ export default function HomePage() {
           >
             <div>
               <span className="eyebrow">Made for the moment</span>
-              <h2 style={{ marginTop: 14 }}>See it in a backyard near you.</h2>
+              <h2 style={{ marginTop: 14 }}>What does a Cedar Soak look like in a backyard?</h2>
             </div>
             <a href="/gallery" className="btn btn-ghost" style={{ borderColor: "rgba(30,23,18,0.25)", color: "var(--text-dark)" }}>
               View full gallery
@@ -280,7 +284,7 @@ export default function HomePage() {
               </div>
               <p>
                 Both include delivery within 15 miles, setup, a personal walkthrough, and pickup. No plumbing required.
-                Staying longer? Extra nights are $249.
+                Staying longer? Extra nights are $249. Prices current as of November 2026.
               </p>
             </div>
                         <div className="right">
@@ -297,7 +301,7 @@ export default function HomePage() {
         <div className="wrap">
           <div className="section-head reveal">
             <span className="eyebrow">Choose your heat</span>
-            <h2>Wood fire, electric, or both.</h2>
+            <h2>Wood fire, electric, or both &mdash; which heat should I choose?</h2>
             <p className="sub">
               Every rental is built the same way &mdash; how you bring it to temperature is up to you.
             </p>
@@ -313,14 +317,14 @@ export default function HomePage() {
           <div className="form-wrap">
             {live ? (
               <>
-                <BookingSideCopy heading="Tell us about your escape." />
+                <BookingSideCopy heading="How do I book a Cedar Soak?" />
                 <BookingWizard />
               </>
             ) : (
               <>
                 <div className="form-side reveal">
                   <span className="eyebrow">Get in touch</span>
-                  <h2>Tell us about your escape.</h2>
+                  <h2>How do I book a Cedar Soak?</h2>
                   <p>Share your preferred dates and location, and we&apos;ll confirm availability and delivery details within one business day.</p>
                   <div className="form-meta">
                     <div className="row">
