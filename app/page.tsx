@@ -311,6 +311,21 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ============ WHO RUNS CEDAR SOAK ============ */}
+      <section>
+        <div className="wrap">
+          <div className="section-head reveal">
+            <span className="eyebrow">Who runs Cedar Soak Co.</span>
+            <h2>Meet Sarah Tyloch.</h2>
+            <p className="sub">
+              Cedar Soak Co. is run by Sarah Tyloch in Dayton, Ohio. Sarah answers your inquiries, helps you pick
+              dates, and makes sure your soak is ready when we deliver it. Reach her at cedarsoak@gmail.com or
+              937-604-6399.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* ============ BOOKING FORM ============ */}
       <section id="book" className="section-sky">
         <div className="wrap">

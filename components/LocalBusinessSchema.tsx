@@ -18,6 +18,11 @@ export default function LocalBusinessSchema() {
     image: "https://www.cedarsoak.co/logo-horizontal.svg",
     description:
       "Cedar Soak Co. delivers handcrafted, wood-fired and electric cedar hot tubs to backyards, cabins, and celebrations across the Dayton, Ohio area. White-glove delivery, setup, and pickup included.",
+    founder: {
+      "@type": "Person",
+      name: "Sarah Tyloch",
+      jobTitle: "Owner, Cedar Soak Co.",
+    },
     telephone: "+1-937-604-6399",
     email: "cedarsoak@gmail.com",
     priceRange: "$549–$747",
