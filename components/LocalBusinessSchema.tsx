@@ -44,9 +44,9 @@ export default function LocalBusinessSchema() {
     makesOffer: [
       {
         "@type": "Offer",
-        name: "Fall Soak: 2-night cedar hot tub rental",
+        name: "Winter Weekday Special: 2-night cedar hot tub rental",
         description:
-          "Two nights with a wood-fire, electric, or hybrid cedar hot tub. Includes delivery within 15 miles, setup, a personal walkthrough, and pickup.",
+          "Two nights with a wood-fire, electric, or hybrid cedar hot tub, Tuesday check-in. Includes delivery within 15 miles, setup, a personal walkthrough, and pickup.",
         priceCurrency: "USD",
         price: "549",
         url: "https://www.cedarsoak.co/book?nights=2",

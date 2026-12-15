@@ -31,7 +31,7 @@ export default function HowToSchema() {
       {
         "@type": "HowToStep",
         name: "Relax",
-        text: "Enjoy your private cedar retreat — two nights with the Fall Soak or three with the Cedar Soak.",
+        text: "Enjoy your private cedar retreat — two nights with the Winter Weekday Special or three with the Cedar Soak.",
       },
       {
         "@type": "HowToStep",

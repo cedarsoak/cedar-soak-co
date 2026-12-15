@@ -53,7 +53,7 @@ export default function ContactPage() {
                   <span className="dot"></span> Most weekends book 1&ndash;2 weeks in advance.
                 </div>
                 <div className="row">
-                  <span className="dot"></span> Fall Soak: 2 nights, $549 &middot; Cedar Soak: 3 nights, $747.
+                  <span className="dot"></span> Winter Weekday Special: 2 nights, $549 (Tue check-in) &middot; Cedar Soak: 3 nights, $747.
                 </div>
                 <div className="row">
                   <span className="dot"></span> Standard minimum is 3 nights; seasonal offers and promotions may allow shorter stays.

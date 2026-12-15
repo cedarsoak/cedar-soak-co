@@ -46,8 +46,8 @@ export default function GalleryPage() {
               </span>
               <div className="offer-pair">
                 <a className="offer" href="/book?nights=2">
-                  <span className="offer-name">Fall Soak</span>
-                  <span className="offer-nights">2 nights</span>
+                  <span className="offer-name">Winter Weekday Special</span>
+                  <span className="offer-nights">2 nights · Tue check-in</span>
                   <span className="offer-price">$549</span>
                 </a>
                 <a className="offer" href="/book?nights=3">

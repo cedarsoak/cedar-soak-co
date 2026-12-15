@@ -85,15 +85,21 @@ export function bonusNightQualifies(nights: number, promoCode: string | null | u
   return BOOKING.bonusNight.enabled && isBonusPromo(promoCode) && nights >= BOOKING.bonusNight.minNightsForFreeNight;
 }
 
-/** Rental price before extras: the 2-night Fall Soak is a flat $549; 3+ nights are priced per night ($747 for 3). */
+/** Rental price before extras: 2-night Winter Weekday Special is flat $549; 3+ nights per night ($747 for 3). */
 export function stayPriceCents(nights: number, rate: number = BOOKING.nightlyRateCents): number {
-  if (nights === BOOKING.stays.fallSoak.nights) return BOOKING.stays.fallSoak.priceCents;
+  if (nights === BOOKING.stays.winterWeekday.nights) return BOOKING.stays.winterWeekday.priceCents;
   return nights * rate;
 }
 
-/** How the rental line reads on receipts: "Fall Soak (2 nights)", "Cedar Soak (3 nights)", "5 nights × $249". */
+/** True when a 2-night stay may start on this ISO date (Winter Weekday Special: Tuesday check-in). */
+export function winterWeekdayCheckInAllowed(startIso: string): boolean {
+  const day = new Date(`${startIso}T00:00:00Z`).getUTCDay();
+  return (BOOKING.stays.winterWeekday.checkInDays as readonly number[]).includes(day);
+}
+
+/** How the rental line reads on receipts: "Winter Weekday Special (2 nights)", "Cedar Soak (3 nights)", "5 nights × $249". */
 export function stayLabel(nights: number, rate: number = BOOKING.nightlyRateCents): string {
-  if (nights === BOOKING.stays.fallSoak.nights) return `${BOOKING.stays.fallSoak.name} (2 nights)`;
+  if (nights === BOOKING.stays.winterWeekday.nights) return `${BOOKING.stays.winterWeekday.name} (2 nights)`;
   if (nights === BOOKING.stays.cedarSoak.nights && rate === BOOKING.nightlyRateCents) return `${BOOKING.stays.cedarSoak.name} (3 nights)`;
   return `${nights} nights × ${dollars(rate)}`;
 }

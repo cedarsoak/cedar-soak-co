@@ -300,7 +300,7 @@ export default function BookingWizard({ cancelled = false }: { cancelled?: boole
           <div className="field">
             <label>Your stay</label>
             <div className="bk-stays" role="radiogroup" aria-label="Choose your stay">
-              {[BOOKING.stays.fallSoak, BOOKING.stays.cedarSoak].map((stay) => (
+              {[BOOKING.stays.winterWeekday, BOOKING.stays.cedarSoak].map((stay) => (
                 <button
                   type="button"
                   key={stay.nights}
@@ -319,6 +319,9 @@ export default function BookingWizard({ cancelled = false }: { cancelled?: boole
                 </button>
               ))}
             </div>
+            {nights === BOOKING.stays.winterWeekday.nights && (
+              <small>Winter Weekday Special: Tuesday check-in, pickup by Thursday.</small>
+            )}
             <div className="bk-longer">
               <span>Staying longer?</span>
               <div className="bk-pills" role="radiogroup" aria-label="Longer stays">

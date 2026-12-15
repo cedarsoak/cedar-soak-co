@@ -23,7 +23,7 @@ import { accountLink } from "./customer-auth";
 import { applyAvailableCredits, availableCreditCents as creditFor, grantReferralCredit } from "./referrals";
 import { paymentIntentForInvoice, siteUrl } from "./stripe";
 import { estimateDeliveryMiles } from "./geocode";
-import { bonusNightQualifies, computePrice, dollars, packageCents, packageLabel, PriceBreakdown } from "./pricing";
+import { bonusNightQualifies, computePrice, dollars, packageCents, packageLabel, PriceBreakdown, winterWeekdayCheckInAllowed } from "./pricing";
 import { buildWaiverPdf } from "./waiver-pdf";
 
 // ---------------------------------------------------------------------------
@@ -63,6 +63,12 @@ export function parseBookingRequest(body: Record<string, unknown>, opts: { requi
   if (!isIsoDate(startDate)) return { ok: false, error: "Pick a delivery date." };
   if (!Number.isInteger(nights) || nights < BOOKING.minNights || nights > BOOKING.maxNights) {
     return { ok: false, error: `Stays are ${BOOKING.minNights}–${BOOKING.maxNights} nights.` };
+  }
+  if (nights === BOOKING.stays.winterWeekday.nights && !winterWeekdayCheckInAllowed(startDate)) {
+    return {
+      ok: false,
+      error: "The 2-night Winter Weekday Special is for Tuesday check-in (pickup Thursday). Weekend stays are 3 nights minimum.",
+    };
   }
   if (startDate < earliestBookableDate()) return { ok: false, error: "That date is too soon to book online — call or text us." };
   if (startDate > latestBookableDate()) return { ok: false, error: "That date is too far out to book online yet." };

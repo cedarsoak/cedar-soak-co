@@ -33,7 +33,7 @@ const STEPS = [
   {
     num: "04",
     title: "Relax",
-    body: "Enjoy your private cedar retreat — two nights with the Fall Soak or three with the Cedar Soak. Date night, a birthday, or nothing at all.",
+    body: "Enjoy your private cedar retreat — two nights with the Winter Weekday Special or three with the Cedar Soak. Date night, a birthday, or nothing at all.",
   },
   {
     num: "05",
@@ -137,8 +137,8 @@ export default function HomePage() {
             <span className="eyebrow">Why cedar soak</span>
             <h2>Where can I rent a hot tub for a weekend in Dayton?</h2>
             <p className="sub">
-              Cedar Soak Co. rents luxury mobile cedar hot tubs in Dayton, Ohio, delivered to your backyard. Fall Soak
-              is 2 nights for $549, Cedar Soak is 3 nights for $747, extra nights are $249, and a $249 deposit locks
+              Cedar Soak Co. rents luxury mobile cedar hot tubs in Dayton, Ohio, delivered to your backyard. The Winter
+              Weekday Special is 2 nights for $549 with Tuesday check-in, Cedar Soak is 3 nights for $747, extra nights are $249, and a $249 deposit locks
               your dates. Delivery, setup, a personal walkthrough, and pickup are included within 15 miles of Oakwood,
               OH.
             </p>
@@ -270,8 +270,8 @@ export default function HomePage() {
               </span>
               <div className="offer-pair">
                 <a className="offer" href={live ? "/book?nights=2" : "#book"}>
-                  <span className="offer-name">Fall Soak</span>
-                  <span className="offer-nights">2 nights</span>
+                  <span className="offer-name">Winter Weekday Special</span>
+                  <span className="offer-nights">2 nights · Tue check-in</span>
                   <span className="offer-price">$549</span>
                   <span className="offer-go">Reserve &rarr;</span>
                 </a>
@@ -328,7 +328,7 @@ export default function HomePage() {
                   <p>Share your preferred dates and location, and we&apos;ll confirm availability and delivery details within one business day.</p>
                   <div className="form-meta">
                     <div className="row">
-                      <span className="dot"></span> Fall Soak: 2 nights, $549. Cedar Soak: 3 nights, $747. Extra nights $249.
+                      <span className="dot"></span> Winter Weekday Special: 2 nights, $549 (Tue check-in). Cedar Soak: 3 nights, $747. Extra nights $249.
                     </div>
                     <div className="row">
                       <span className="dot"></span> Serving Dayton, Kettering, Beavercreek, Centerville, Miamisburg, Huber

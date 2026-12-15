@@ -16,7 +16,7 @@ const FAQS = [
   },
   {
     q: "How much does it cost to rent a hot tub?",
-    a: "Our Cedar Soak is 3 nights for $747, and each extra night is $249. We also offer the Fall Soak: 2 nights for $549. Delivery within 15 miles, setup, a personal walkthrough, and pickup are included. Plan on the first day needing roughly 2.5 hours to fill the tub and another 6–10 hours to heat, depending on the outside and water temperature.",
+    a: "Our Cedar Soak is 3 nights for $747, and each extra night is $249. We also offer the Winter Weekday Special: 2 nights for $549 with Tuesday check-in (pickup Thursday). Delivery within 15 miles, setup, a personal walkthrough, and pickup are included. Plan on the first day needing roughly 2.5 hours to fill the tub and another 6–10 hours to heat, depending on the outside and water temperature.",
   },
   {
     q: "How far does Cedar Soak Co. deliver in Ohio?",
@@ -36,7 +36,7 @@ const FAQS = [
   },
   {
     q: "What is the minimum or maximum rental period?",
-    a: "Our standard minimum is 3 nights (the Cedar Soak). Seasonal offers and promotions, like the 2-night Fall Soak, may allow a shorter stay. Stays of up to a week can be booked online; for anything longer, contact us and we'll work out the details.",
+    a: "Our standard minimum is 3 nights (the Cedar Soak). The 2-night Winter Weekday Special allows a shorter stay with Tuesday check-in. Stays of up to a week can be booked online; for anything longer, contact us and we'll work out the details.",
   },
   {
     q: "What is your cancellation policy?",

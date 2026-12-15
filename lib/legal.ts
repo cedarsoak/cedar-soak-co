@@ -59,7 +59,7 @@ export function termsSections(): LegalSection[] {
         {
           type: "ul",
           items: [
-            `Current prices are shown on the booking page. As of the effective date, the ${s.fallSoak.name} is ${s.fallSoak.nights} nights for ${money(s.fallSoak.priceCents)}, the ${s.cedarSoak.name} is ${s.cedarSoak.nights} nights for ${money(s.cedarSoak.priceCents)}, and each additional night is ${money(BOOKING.nightlyRateCents)}. Prices can change, but the price shown when you book is the price you pay for that booking.`,
+            `Current prices are shown on the booking page. As of the effective date, the ${s.winterWeekday.name} is ${s.winterWeekday.nights} nights for ${money(s.winterWeekday.priceCents)} with Tuesday check-in, the ${s.cedarSoak.name} is ${s.cedarSoak.nights} nights for ${money(s.cedarSoak.priceCents)}, and each additional night is ${money(BOOKING.nightlyRateCents)}. Prices can change, but the price shown when you book is the price you pay for that booking.`,
             `A ${money(BOOKING.depositCents)} deposit is collected online to hold your dates. It is a refundable damage deposit, separate from the rental price.`,
             "The rental balance is due on or before delivery day. We send a secure payment link.",
             "Payments are processed by Stripe. We do not see or store your full card number.",

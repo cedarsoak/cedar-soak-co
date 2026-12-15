@@ -10,9 +10,14 @@ export const BOOKING = {
   minNights: 2,
   maxNights: 7,
 
-  /** The two featured stays. The 2-night Fall Soak has its own flat price (not a discount). */
+  /**
+   * Featured stays. Cedar Soak: 3 nights at $249/night.
+   * Winter Weekday Special: 2 nights flat $549 (premium per night, shorter stay),
+   * Tuesday check-in only, pickup Thursday — weekends stay 3-night min.
+   * checkInDays uses JS getUTCDay(): 2=Tue.
+   */
   stays: {
-    fallSoak: { name: "Fall Soak", nights: 2, priceCents: 54900 },
+    winterWeekday: { name: "Winter Weekday Special", nights: 2, priceCents: 54900, checkInDays: [2] },
     cedarSoak: { name: "Cedar Soak", nights: 3, priceCents: 74700 },
   },
 

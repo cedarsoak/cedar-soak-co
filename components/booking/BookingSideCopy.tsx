@@ -12,7 +12,7 @@ export default function BookingSideCopy({ heading = "Reserve your escape." }: { 
       </p>
       <div className="form-meta">
         <div className="row">
-          <span className="dot"></span> {BOOKING.stays.fallSoak.name}: {BOOKING.stays.fallSoak.nights} nights, {dollars(BOOKING.stays.fallSoak.priceCents)}.{" "}
+          <span className="dot"></span> {BOOKING.stays.winterWeekday.name}: {BOOKING.stays.winterWeekday.nights} nights, {dollars(BOOKING.stays.winterWeekday.priceCents)} (Tue check-in).{" "}
           {BOOKING.stays.cedarSoak.name}: {BOOKING.stays.cedarSoak.nights} nights, {dollars(BOOKING.stays.cedarSoak.priceCents)}. Extra nights{" "}
           {dollars(BOOKING.nightlyRateCents)}.
         </div>
