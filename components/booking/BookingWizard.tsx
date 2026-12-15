@@ -84,6 +84,7 @@ export default function BookingWizard({ cancelled = false }: { cancelled?: boole
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(cancelled ? "Checkout was cancelled — your card was not charged. You can try again below." : "");
   const topRef = useRef<HTMLDivElement>(null);
+  const leadSentFor = useRef<string>("");
 
   // ---- availability ------------------------------------------------------
   const loadMonth = useCallback(
@@ -224,6 +225,19 @@ export default function BookingWizard({ cancelled = false }: { cancelled?: boole
       return;
     }
     if (step === 2) {
+      // Capture the lead NOW (name/email/phone/dates) so an abandoned
+      // checkout still leaves us someone to follow up with. Fire-and-forget:
+      // never blocks or delays the booking flow. Once per email+date.
+      const leadKey = `${contact.email.trim().toLowerCase()}|${startDate}|${nights}`;
+      if (leadSentFor.current !== leadKey) {
+        leadSentFor.current = leadKey;
+        void fetch("/api/lead", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload()),
+          keepalive: true,
+        }).catch(() => {});
+      }
       go(3);
       void loadQuote();
       return;
