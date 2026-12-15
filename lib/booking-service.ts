@@ -134,6 +134,7 @@ export async function buildQuote(data: BookingRequest): Promise<Quote> {
   const availableCreditCents = data.email ? await creditFor(data.email) : 0;
   const price = computePrice({
     nights: data.nights,
+    startDate: data.startDate,
     bonusNight: qualifies && eligible,
     packageKey: data.package,
     deliveryMiles: miles,
@@ -183,6 +184,7 @@ export function bookingFieldsFromQuote(data: BookingRequest, quote: Quote) {
     referral: data.referral,
     promoCode: data.promoCode,
     nightlyRateCents: BOOKING.nightlyRateCents,
+    holidayCents: quote.price.holidayCents,
     bonusNight: quote.bonusNight,
     packageCents: packageCents(data.package),
     deliveryMiles: quote.deliveryMiles,

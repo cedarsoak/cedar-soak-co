@@ -120,7 +120,7 @@ export default function BookingWizard({ cancelled = false }: { cancelled?: boole
 
   const promoUnlocksBonus = isBonusPromo(promoCode);
   const friendDiscount = refCode ? BOOKING.referral.friendDiscountCents : 0;
-  const estimate = computePrice({ nights, bonusNight: bonusNightQualifies(nights, promoCode), packageKey: pkg, creditCents: friendDiscount });
+  const estimate = computePrice({ nights, startDate: startDate || null, bonusNight: bonusNightQualifies(nights, promoCode), packageKey: pkg, creditCents: friendDiscount });
 
   function applyPromo(raw: string) {
     const code = normalizePromo(raw);
@@ -431,6 +431,12 @@ export default function BookingWizard({ cancelled = false }: { cancelled?: boole
               </span>
               <span>{dollars(estimate.rentalCents)}</span>
             </div>
+            {estimate.holidayCents > 0 && (
+              <div>
+                <span>Holiday night pricing</span>
+                <span>{dollars(estimate.holidayCents)}</span>
+              </div>
+            )}
             {estimate.bonusNightCents > 0 && (
               <div className="bk-good">
                 <span>Bonus night ({promoCode})</span>
@@ -620,6 +626,12 @@ export default function BookingWizard({ cancelled = false }: { cancelled?: boole
                 </span>
                 <span>{dollars(quote.price.rentalCents)}</span>
               </div>
+              {quote.price.holidayCents > 0 && (
+                <div>
+                  <span>Holiday night pricing</span>
+                  <span>{dollars(quote.price.holidayCents)}</span>
+                </div>
+              )}
               {quote.price.bonusNightCents > 0 && (
                 <div className="bk-good">
                   <span>Bonus night ({promoCode})</span>

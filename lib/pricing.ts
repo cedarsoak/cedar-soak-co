@@ -42,6 +42,10 @@ export function packageLabel(pkg: string | null | undefined): string {
 
 export interface PriceInput {
   nights: number;
+  /** ISO delivery date; enables holiday-night markup when set. */
+  startDate?: string | null;
+  /** Stored holiday markup for an existing booking (overrides startDate math). */
+  holidayCents?: number | null;
   nightlyRateCents?: number;
   bonusNight: boolean;
   packageKey?: string | null;
@@ -58,6 +62,7 @@ export interface PriceBreakdown {
   nights: number;
   nightlyRateCents: number;
   rentalCents: number;
+  holidayCents: number;
   bonusNightCents: number;
   packageCents: number;
   deliveryCents: number | null; // null = not calculated yet
@@ -104,9 +109,54 @@ export function stayLabel(nights: number, rate: number = BOOKING.nightlyRateCent
   return `${nights} nights × ${dollars(rate)}`;
 }
 
+function nthWeekdayOfMonth(year: number, month: number, weekday: number, n: number): string {
+  const first = new Date(Date.UTC(year, month - 1, 1));
+  const offset = (weekday - first.getUTCDay() + 7) % 7;
+  const day = 1 + offset + (n - 1) * 7;
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function lastWeekdayOfMonth(year: number, month: number, weekday: number): string {
+  const last = new Date(Date.UTC(year, month, 0));
+  const offset = (last.getUTCDay() - weekday + 7) % 7;
+  return `${year}-${String(month).padStart(2, "0")}-${String(last.getUTCDate() - offset).padStart(2, "0")}`;
+}
+
+/** Markup % for one night's ISO date: 30 New Year's Eve/Valentine's, 20 major holidays, else 0. */
+export function holidayMarkupPct(isoDate: string): number {
+  const md = isoDate.slice(5);
+  if (md === "12-31" || (BOOKING.holidayPricing.premiumHolidays as readonly string[]).includes(md)) return BOOKING.holidayPricing.newYearsEveMarkupPct;
+  if ((BOOKING.holidayPricing.fixedHolidays as readonly string[]).includes(md)) return BOOKING.holidayPricing.holidayMarkupPct;
+  const year = Number(isoDate.slice(0, 4));
+  const computed = [
+    lastWeekdayOfMonth(year, 5, 1), // Memorial Day (last Mon of May)
+    nthWeekdayOfMonth(year, 9, 1, 1), // Labor Day (first Mon of Sep)
+    nthWeekdayOfMonth(year, 11, 4, 4), // Thanksgiving (fourth Thu of Nov)
+  ];
+  return computed.includes(isoDate) ? BOOKING.holidayPricing.holidayMarkupPct : 0;
+}
+
+/** Total holiday markup for a stay, rounded to whole dollars per holiday night. */
+export function holidayMarkupCents(startIso: string, nights: number, rate: number = BOOKING.nightlyRateCents): number {
+  let total = 0;
+  const start = new Date(`${startIso}T00:00:00Z`);
+  for (let i = 0; i < nights; i++) {
+    const d = new Date(start.getTime() + i * 86400000);
+    const pct = holidayMarkupPct(d.toISOString().slice(0, 10));
+    if (pct > 0) total += Math.round((rate * (1 + pct / 100)) / 100) * 100 - rate;
+  }
+  return total;
+}
+
 export function computePrice(input: PriceInput): PriceBreakdown {
   const rate = input.nightlyRateCents ?? BOOKING.nightlyRateCents;
   const rentalCents = stayPriceCents(input.nights, rate);
+  const holidayCents =
+    input.holidayCents !== null && input.holidayCents !== undefined
+      ? input.holidayCents
+      : input.startDate
+        ? holidayMarkupCents(input.startDate, input.nights, rate)
+        : 0;
   const bonusNightCents = input.bonusNight ? rate : 0;
   const pkg = input.packageCents ?? packageCents(input.packageKey);
   const delivery =
@@ -115,7 +165,7 @@ export function computePrice(input: PriceInput): PriceBreakdown {
       : deliveryFeeCents(input.deliveryMiles);
   const discount = input.discountCents ?? 0;
   const extras = input.extrasCents ?? 0;
-  const beforeCredit = rentalCents - bonusNightCents + pkg + (delivery ?? 0) - discount + extras;
+  const beforeCredit = rentalCents + holidayCents - bonusNightCents + pkg + (delivery ?? 0) - discount + extras;
   const credit = Math.min(Math.max(0, input.creditCents ?? 0), Math.max(0, beforeCredit));
   const totalCents = beforeCredit - credit;
   const depositCents = BOOKING.depositCents;
@@ -123,6 +173,7 @@ export function computePrice(input: PriceInput): PriceBreakdown {
     nights: input.nights,
     nightlyRateCents: rate,
     rentalCents,
+    holidayCents,
     bonusNightCents,
     packageCents: pkg,
     deliveryCents: delivery,

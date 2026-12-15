@@ -33,6 +33,7 @@ export interface Booking {
   promoCode: string | null;
   referredBy: string | null;
   nightlyRateCents: number;
+  holidayCents: number;
   bonusNight: boolean;
   packageCents: number;
   deliveryMiles: number | null;
@@ -124,6 +125,7 @@ export function mapBooking(r: any): Booking {
     promoCode: r.promo_code ?? null,
     referredBy: r.referred_by ?? null,
     nightlyRateCents: Number(r.nightly_rate_cents),
+    holidayCents: Number(r.holiday_cents ?? 0),
     bonusNight: Boolean(r.bonus_night),
     packageCents: Number(r.package_cents),
     deliveryMiles: toNum(r.delivery_miles),
@@ -301,6 +303,7 @@ export interface NewBookingInput {
   promoCode?: string | null;
   referredBy?: string | null;
   nightlyRateCents: number;
+  holidayCents?: number;
   bonusNight: boolean;
   packageCents: number;
   deliveryMiles: number | null;
@@ -383,6 +386,7 @@ export async function createBooking(input: NewBookingInput): Promise<Booking> {
       input.referredBy ?? null, // $43
       input.creditCents ?? 0, // $44
       input.creditNote ?? null, // $45
+      input.holidayCents ?? 0, // $46
     ];
     try {
       const rows = await query(
@@ -392,7 +396,7 @@ export async function createBooking(input: NewBookingInput): Promise<Booking> {
            nightly_rate_cents, bonus_night, package_cents, delivery_miles, delivery_miles_estimated,
            delivery_override_cents, discount_cents, discount_note, extras_cents, extras_note,
            deposit_cents, waiver_signed_at, waiver_name, hold_expires_at, waiver_token, confirmed_at,
-           referral, promo_code, referred_by, credit_cents, credit_note
+           referral, promo_code, referred_by, credit_cents, credit_note, holiday_cents
          )
          SELECT $2::text, $3::text, $4::text, $5::text, $6::text, $7::int, $8::text, $9::text, $10::text, $11::text,
                 $12::text, $13::text, $14::text, $15::text, $16::text, $17::text, $18::text, $19::int, $20::text, $21::text,
@@ -400,7 +404,7 @@ export async function createBooking(input: NewBookingInput): Promise<Booking> {
                 $27::int, $28::int, $29::text, $30::int, $31::text,
                 $32::int, $33::timestamptz, $34::text,
                 CASE WHEN $35::int IS NULL THEN NULL ELSE now() + make_interval(mins => $35::int) END,
-                $39::text, $40::timestamptz, $41::text, $42::text, $43::text, $44::int, $45::text
+                $39::text, $40::timestamptz, $41::text, $42::text, $43::text, $44::int, $45::text, $46::int
          WHERE $36::boolean
             OR (
               NOT EXISTS (
@@ -630,6 +634,7 @@ export interface BookingTotals {
 export function bookingPrice(b: Booking): PriceBreakdown {
   return computePrice({
     nights: b.nights,
+    holidayCents: b.holidayCents,
     nightlyRateCents: b.nightlyRateCents,
     bonusNight: b.bonusNight,
     packageKey: b.package,

@@ -22,6 +22,22 @@ export const BOOKING = {
   },
 
   /**
+   * Holiday-night pricing (year one, Nick's call 2026-12-15): a night that
+   * falls on a major holiday costs +20%; New Year's Eve and Valentine's Day +30%. Only that
+   * night is upcharged — the rest of the stay stays at the normal rate.
+   * Fixed-date holidays are MM-DD; Memorial Day, Labor Day and Thanksgiving
+   * are computed in lib/pricing.ts. Rounded to whole dollars ($249 -> $299
+   * holiday night, $324 New Year's Eve).
+   */
+  holidayPricing: {
+    holidayMarkupPct: 20,
+    newYearsEveMarkupPct: 30,
+    fixedHolidays: ["01-01", "07-04", "12-24", "12-25"],
+    /** +30% nights besides New Year's Eve. */
+    premiumHolidays: ["02-14"],
+  },
+
+  /**
    * "Book 3+ nights, get a bonus night free" — only with a promo code (AFTERGLOW is
    * handed out on the /afterglow page to track Wedding Expo bookings). Link people to
    * /book?promo=AFTERGLOW and the code is filled in for them.
