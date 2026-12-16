@@ -86,10 +86,11 @@ export function isBonusPromo(code: string | null | undefined): boolean {
   return Boolean(c) && (BOOKING.bonusNight.promoCodes as readonly string[]).includes(c);
 }
 
-/** True when the code waives the holiday-night markup (e.g. HOLIDAYFREE). */
+/** True when the code waives the holiday-night markup (WAIVEHOLIDAY, through 2026-12-31). */
 export function isHolidayFreePromo(code: string | null | undefined): boolean {
   const c = normalizePromo(code);
-  return Boolean(c) && (BOOKING.holidayPricing.freePromoCodes as readonly string[]).includes(c);
+  if (!c || !(BOOKING.holidayPricing.freePromoCodes as readonly string[]).includes(c)) return false;
+  return new Date().toISOString().slice(0, 10) <= BOOKING.holidayPricing.freePromoExpires;
 }
 
 /** The free night applies with a bonus promo code and a long enough stay. */
