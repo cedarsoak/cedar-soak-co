@@ -35,6 +35,8 @@ export const BOOKING = {
     fixedHolidays: ["01-01", "07-04", "12-24", "12-25"],
     /** +30% nights besides New Year's Eve. */
     premiumHolidays: ["02-14"],
+    /** Promo codes that waive the holiday-night markup entirely (Nick's call 2026-12-16). */
+    freePromoCodes: ["HOLIDAYFREE"],
   },
 
   /**

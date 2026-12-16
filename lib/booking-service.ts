@@ -139,6 +139,7 @@ export async function buildQuote(data: BookingRequest): Promise<Quote> {
     packageKey: data.package,
     deliveryMiles: miles,
     creditCents: friendDiscountCents + availableCreditCents,
+    promoCode: data.promoCode,
   });
   return {
     friendDiscountCents,

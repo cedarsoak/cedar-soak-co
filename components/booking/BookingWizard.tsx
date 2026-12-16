@@ -4,7 +4,7 @@ import "./booking.css";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BOOKING, luxAvailable } from "@/lib/booking-config";
 import { addDays, earliestBookableDate, eachDay, formatDate, latestBookableDate, occupiedRange, pickupDate } from "@/lib/dates";
-import { bonusNightQualifies, computePrice, dollars, isBonusPromo, normalizePromo, stayLabel } from "@/lib/pricing";
+import { bonusNightQualifies, computePrice, dollars, isBonusPromo, isHolidayFreePromo, normalizePromo, stayLabel } from "@/lib/pricing";
 import AvailabilityCalendar from "./AvailabilityCalendar";
 import AgreementText from "./AgreementText";
 
@@ -120,7 +120,7 @@ export default function BookingWizard({ cancelled = false }: { cancelled?: boole
 
   const promoUnlocksBonus = isBonusPromo(promoCode);
   const friendDiscount = refCode ? BOOKING.referral.friendDiscountCents : 0;
-  const estimate = computePrice({ nights, startDate: startDate || null, bonusNight: bonusNightQualifies(nights, promoCode), packageKey: pkg, creditCents: friendDiscount });
+  const estimate = computePrice({ nights, startDate: startDate || null, bonusNight: bonusNightQualifies(nights, promoCode), packageKey: pkg, creditCents: friendDiscount, promoCode });
 
   function applyPromo(raw: string) {
     const code = normalizePromo(raw);
@@ -134,7 +134,9 @@ export default function BookingWizard({ cancelled = false }: { cancelled?: boole
     setPromoMsg(
       isBonusPromo(code)
         ? `${code} applied: book ${BOOKING.bonusNight.minNightsForFreeNight - 1} nights, get night ${BOOKING.bonusNight.minNightsForFreeNight} free.`
-        : `We'll note ${code} on your booking.`
+        : isHolidayFreePromo(code)
+          ? `${code} applied: holiday-night pricing waived.`
+          : `We'll note ${code} on your booking.`
     );
   }
 

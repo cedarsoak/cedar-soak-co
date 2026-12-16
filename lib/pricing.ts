@@ -53,6 +53,7 @@ export interface PriceInput {
   deliveryMiles?: number | null;
   deliveryOverrideCents?: number | null;
   discountCents?: number | null;
+  promoCode?: string | null;
   /** Referral discounts and credits. */
   creditCents?: number | null;
   extrasCents?: number | null;
@@ -83,6 +84,12 @@ export function normalizePromo(code: string | null | undefined): string {
 export function isBonusPromo(code: string | null | undefined): boolean {
   const c = normalizePromo(code);
   return Boolean(c) && (BOOKING.bonusNight.promoCodes as readonly string[]).includes(c);
+}
+
+/** True when the code waives the holiday-night markup (e.g. HOLIDAYFREE). */
+export function isHolidayFreePromo(code: string | null | undefined): boolean {
+  const c = normalizePromo(code);
+  return Boolean(c) && (BOOKING.holidayPricing.freePromoCodes as readonly string[]).includes(c);
 }
 
 /** The free night applies with a bonus promo code and a long enough stay. */
@@ -154,9 +161,11 @@ export function computePrice(input: PriceInput): PriceBreakdown {
   const holidayCents =
     input.holidayCents !== null && input.holidayCents !== undefined
       ? input.holidayCents
-      : input.startDate
-        ? holidayMarkupCents(input.startDate, input.nights, rate)
-        : 0;
+      : isHolidayFreePromo(input.promoCode)
+        ? 0
+        : input.startDate
+          ? holidayMarkupCents(input.startDate, input.nights, rate)
+          : 0;
   const bonusNightCents = input.bonusNight ? rate : 0;
   const pkg = input.packageCents ?? packageCents(input.packageKey);
   const delivery =
