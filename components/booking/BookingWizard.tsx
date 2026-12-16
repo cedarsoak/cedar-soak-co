@@ -78,6 +78,8 @@ export default function BookingWizard({ cancelled = false }: { cancelled?: boole
   const [promoInput, setPromoInput] = useState("");
   const [promoCode, setPromoCode] = useState(""); // the applied code
   const [promoMsg, setPromoMsg] = useState("");
+  const [spotPhoto, setSpotPhoto] = useState<File | null>(null);
+  const [spotPhotoPreview, setSpotPhotoPreview] = useState<string>("");
   const [refCode, setRefCode] = useState("");
 
   const [quote, setQuote] = useState<QuoteResponse | null>(null);
@@ -247,6 +249,37 @@ export default function BookingWizard({ cancelled = false }: { cancelled?: boole
     go((step + 1) as Step);
   }
 
+  // Optional delivery-spot photo (step 2). Compressed in the browser so a
+  // full-size phone photo fits the upload limit; attached to the booking
+  // after checkout creates it. Never blocks the booking.
+  async function compressPhoto(file: File): Promise<File> {
+    try {
+      const bitmap = await createImageBitmap(file);
+      const maxDim = 1600;
+      const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+      if (scale === 1 && file.size <= 3.5 * 1024 * 1024) return file;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return file;
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+      if (!blob) return file;
+      return new File([blob], "delivery-spot.jpg", { type: "image/jpeg" });
+    } catch {
+      return file; // e.g. HEIC the browser can't decode — send as-is
+    }
+  }
+
+  function onSpotPhoto(file: File | null) {
+    setSpotPhoto(file);
+    setSpotPhotoPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return file ? URL.createObjectURL(file) : "";
+    });
+  }
+
   async function pay() {
     setBusy(true);
     setError("");
@@ -263,6 +296,18 @@ export default function BookingWizard({ cancelled = false }: { cancelled?: boole
           void loadMonth(`${startDate.slice(0, 7)}-01`, true);
         }
         throw new Error(data.error || "Could not start checkout.");
+      }
+      if (spotPhoto && data.ref) {
+        try {
+          const compressed = await compressPhoto(spotPhoto);
+          const form = new FormData();
+          form.set("ref", data.ref);
+          form.set("email", contact.email.trim());
+          form.set("file", compressed);
+          await fetch("/api/spot-photo", { method: "POST", body: form });
+        } catch {
+          /* photo is optional — never block checkout on it */
+        }
       }
       window.location.href = data.url;
     } catch (err) {
@@ -560,6 +605,27 @@ export default function BookingWizard({ cancelled = false }: { cancelled?: boole
               onChange={setField("notes")}
               placeholder="Gate codes, slope or soft ground, where the spigot is, venue contact…"
             />
+          </div>
+          <div className="field">
+            <label htmlFor="bk-photo">Photo of the spot (optional)</label>
+            <input
+              id="bk-photo"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={(e) => onSpotPhoto(e.target.files?.[0] ?? null)}
+            />
+            <p className="bk-hint">
+              Snap where you'd like the tub to go — it helps us plan access, slope, and hose reach before delivery day.
+            </p>
+            {spotPhotoPreview && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={spotPhotoPreview}
+                alt="Your delivery spot"
+                style={{ maxWidth: 220, borderRadius: 8, marginTop: 8, display: "block" }}
+              />
+            )}
           </div>
           <label className="consent-row" style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 13, lineHeight: 1.4, margin: "4px 0 12px" }}>
             <input
