@@ -16,7 +16,7 @@ const FAQS = [
   },
   {
     q: "How much does it cost to rent a hot tub?",
-    a: "Our Cedar Soak is 3 nights for $747, and each extra night is $249. We also offer the Winter Weekday Special: 2 nights for $549 with Tuesday check-in (pickup Thursday). Delivery within 15 miles, setup, a personal walkthrough, and pickup are included. Plan on the first day needing roughly 2.5 hours to fill the tub and another 6–10 hours to heat, depending on the outside and water temperature.",
+    a: "Our Cedar Soak is 3 nights for $747, and each extra night is $249. We also offer the Winter Weekday Special: 2 nights for $549 with Tuesday check-in (pickup Thursday). Delivery within 15 miles, setup, a personal walkthrough, and pickup are included. Filling the tub and starting the fire are up to you: plan on roughly 2 hours to fill from your outdoor spigot before the fire can be started, then several hours to heat depending on the outside and water temperature.",
   },
   {
     q: "How far does Cedar Soak Co. deliver in Ohio?",
@@ -24,7 +24,7 @@ const FAQS = [
   },
   {
     q: "How does the delivery and setup process work?",
-    a: "We'll deliver the hot tub to your specified location, set it up (drop-off and level), and fill it with water from an on-site source (like a garden hose). At the end of your rental, we drain the water on-site and haul it away — no hassle for you. We do ask that the last burn is done the night before to give time to cool before draining.",
+    a: "We'll deliver the hot tub to your specified location and set it up (drop-off and level), then walk you through everything. Filling the tub from your garden hose (about 2 hours) and starting the fire are yours, so your first soak runs on your schedule. At the end of your rental, we drain the water on-site and haul it away. We do ask that the last burn is done the night before to give time to cool before draining.",
   },
   {
     q: "Do I need special hookups for the hot tub?",

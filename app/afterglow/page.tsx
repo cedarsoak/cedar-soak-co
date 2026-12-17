@@ -26,7 +26,7 @@ const AFTER_CARDS = [
   {
     tag: "Effortless",
     title: "Ready whenever you are",
-    body: "We deliver, fill, and fire it up on your timeline &mdash; no lifting, no plumbing, no setup on your end.",
+    body: "We deliver and position it on your timeline &mdash; you fill it from your spigot and light the fire when you're ready. No lifting, no plumbing.",
     image: {
       src: "/gallery/why-cedar-soak-2.jpg",
       alt: "Cedar hot tub in daylight surrounded by trees, with a lantern and wine service nearby",

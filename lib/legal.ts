@@ -75,7 +75,7 @@ export function termsSections(): LegalSection[] {
           type: "ul",
           items: [
             `Delivery is included within ${d.freeRadiusMiles} miles of ${d.originLabel}. Beyond that, a ${money(d.feeCents)} fee plus ${money(d.perMileCents)} per additional mile applies. The online figure is an estimate; we confirm the final delivery fee with you before it is charged.`,
-            "We deliver, level and set up the tub and walk you through how to use it. At the end of the rental we drain it and haul it away.",
+            "We deliver, level and set up the tub and walk you through how to use it. Filling the tub and starting the fire are the renter's responsibility. At the end of the rental we drain it and haul it away.",
             "You provide a firm, level spot the trailer can reach, a water source such as a garden hose, and, for electric heat, a standard 15-amp outlet nearby.",
             "You confirm that you own the property or have permission from the owner, landlord, venue or HOA for the tub to be placed and used there.",
             "Delivery and pickup times are scheduled windows. An adult must be present at delivery for the walkthrough.",

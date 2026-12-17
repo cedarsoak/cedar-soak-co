@@ -23,12 +23,12 @@ const STEPS = [
   {
     num: "02",
     title: "We deliver & set up",
-    body: "We position the Cedar Soak, begin the fresh-water fill from your outdoor spigot, and prepare the heating system.",
+    body: "We deliver, position, and level the Cedar Soak in your chosen spot. Filling the tub from your outdoor spigot and starting the fire are yours to enjoy — plan on about 2 hours to fill before the fire can be started.",
   },
   {
     num: "03",
     title: "Personal walkthrough",
-    body: "Before we leave, we show you exactly how to operate and maintain the temperature. It's simple, and we make sure you're comfortable.",
+    body: "Before we leave, we show you exactly how to fill the tub, start the fire, and maintain the temperature. It's simple, and we make sure you're comfortable.",
   },
   {
     num: "04",
@@ -72,7 +72,7 @@ const WHY_CARDS = [
   },
   {
     title: "White-glove delivery",
-    body: "We deliver, position, fill, and walk you through it — then return for pickup.",
+    body: "We deliver, position, and walk you through it — then return for pickup.",
     image: {
       src: "/gallery/why-cedar-soak-2.jpg",
       alt: "Cedar hot tub in daylight surrounded by trees, with a lantern and wine service nearby",

@@ -21,7 +21,7 @@ export default function HowToSchema() {
       {
         "@type": "HowToStep",
         name: "We deliver and set up",
-        text: "We position the Cedar Soak, begin the fresh-water fill from your outdoor spigot, and prepare the heating system.",
+        text: "We deliver, position, and level the Cedar Soak. You fill the tub from your outdoor spigot (about 2 hours) and start the fire when you're ready.",
       },
       {
         "@type": "HowToStep",
