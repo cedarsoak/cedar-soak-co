@@ -19,6 +19,10 @@ const FAQS = [
     a: "Our Cedar Soak is 3 nights for $747, and each extra night is $249. We also offer the Winter Weekday Special: 2 nights for $549 with Tuesday check-in (pickup Thursday). Delivery within 15 miles, setup, a personal walkthrough, and pickup are included. Filling the tub and starting the fire are up to you: plan on roughly 2 hours to fill from your outdoor spigot before the fire can be started, then several hours to heat depending on the outside and water temperature.",
   },
   {
+    q: "How long until we can soak?",
+    a: "From first hose to first soak, plan on 7–9 hours beginning to end. Filling the tub from your outdoor spigot takes about 2 hours, and the fire can be started once it's filled. A well-stoked wood fire then heats roughly 10–15°F per hour, so allow another 5–7 hours to reach soaking temperature from a cold fill. Deliver in the morning, soak that night. Electric heat holds your temperature steady between soaks.",
+  },
+  {
     q: "How far does Cedar Soak Co. deliver in Ohio?",
     a: "We deliver throughout the Dayton metro area, including Kettering, Beavercreek, Centerville, Miamisburg, Huber Heights, and surrounding communities. Contact us to confirm delivery availability to your location.",
   },
