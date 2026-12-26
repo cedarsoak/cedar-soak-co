@@ -321,3 +321,19 @@ export async function sendReferralCreditEmails(referrer: Booking, friend: Bookin
     }),
   });
 }
+
+export async function sendQuickInquiryAutoReply(email: string, firstName: string): Promise<void> {
+  await send({
+    to: email,
+    subject: `Thanks for reaching out, ${firstName} — Cedar Soak Co.`,
+    html: renderCustomerEmail({
+      title: `Hi ${firstName}`,
+      intro: [
+        "Thanks for reaching out to Cedar Soak Co. — we got your note!",
+        "Quick question while we pull up the calendar: are you leaning toward our Tuesday two-night booking (check in Tuesday, soak through Thursday), or are you thinking a longer stay, maybe over the weekend?",
+        "Just reply and let us know — and if you already have dates or an occasion in mind, toss those in too. Nick or Sarah will be following up shortly either way.",
+      ],
+      cta: { label: "Check dates & book", url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.cedarsoak.co"}/book` },
+    }),
+  });
+}

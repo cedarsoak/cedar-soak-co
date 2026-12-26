@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { resend, CONTACT_TO_EMAIL, FROM_EMAIL, renderNotificationEmail } from "@/lib/resend";
 import { addLeadToBrevo } from "@/lib/brevo";
+import { sendQuickInquiryAutoReply } from "@/lib/emails";
 
 export async function POST(request: Request) {
   try {
@@ -43,6 +44,13 @@ export async function POST(request: Request) {
     });
 
     await addLeadToBrevo({ email, firstName, marketingOptIn: marketingOptIn === true });
+
+    // Instant auto-reply so the inquiry never meets silence. Never blocks the form.
+    try {
+      await sendQuickInquiryAutoReply(email, firstName.trim());
+    } catch (error) {
+      console.error("quick-inquiry auto-reply error", error);
+    }
 
     return NextResponse.json({ ok: true });
   } catch (error) {
