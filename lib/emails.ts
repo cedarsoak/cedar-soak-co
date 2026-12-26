@@ -17,6 +17,7 @@ function renderCustomerEmail(opts: {
   rows?: [string, string][];
   cta?: { label: string; url: string };
   outro?: string[];
+  hideFooter?: boolean;
 }): string {
   const rows = (opts.rows ?? [])
     .filter(([, v]) => v)
@@ -41,7 +42,7 @@ function renderCustomerEmail(opts: {
         ${rows ? `<table style="width:100%;border-collapse:collapse;margin:8px 0 16px;border-top:1px solid #eee;">${rows}</table>` : ""}
         ${cta}
         ${(opts.outro ?? []).map(p).join("")}
-        <p style="margin:18px 0 0;color:#5B5147;font-size:13px;">Questions? Call or text ${BOOKING.businessPhone} or reply to this email.</p>
+        ${opts.hideFooter ? "" : `<p style="margin:18px 0 0;color:#5B5147;font-size:13px;">Questions? Call or text ${BOOKING.businessPhone} or reply to this email.</p>`}
       </div>
     </div>
   </div>`;
@@ -327,13 +328,17 @@ export async function sendQuickInquiryAutoReply(email: string, firstName: string
     to: email,
     subject: `Thanks for reaching out, ${firstName} — Cedar Soak Co.`,
     html: renderCustomerEmail({
-      title: `Hi ${firstName}`,
+      title: `Hi ${firstName},`,
       intro: [
-        "Thanks for reaching out to Cedar Soak Co. — we got your note!",
-        "Quick question while we pull up the calendar: are you leaning toward our Tuesday two-night booking (check in Tuesday, soak through Thursday), or are you thinking a longer stay, maybe over the weekend?",
-        "Just reply and let us know — and if you already have dates or an occasion in mind, toss those in too. Nick or Sarah will be following up shortly either way.",
+        "Thanks for reaching out to us — we've got your inquiry!",
+        "What dates are you interested in? And do you have any questions we can answer to help ease your decision-making? Happy to walk through how delivery and setup work, pricing, or anything else you're wondering about.",
+        "If you're flexible, our Tuesday two-night booking is a great way to try it out — but if you're thinking a longer stay or a weekend, we can check those dates for you too.",
+        "Just reply here, or call/text us at 937-604-6399.",
+        "Thanks again,",
+        "Nick & Sarah",
+        "Cedar Soak Co.",
       ],
-      cta: { label: "Check dates & book", url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.cedarsoak.co"}/book` },
+      hideFooter: true,
     }),
   });
 }
