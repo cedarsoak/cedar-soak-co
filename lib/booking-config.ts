@@ -23,17 +23,17 @@ export const BOOKING = {
 
   /**
    * Holiday-night pricing (year one, Nick's call 2026-12-15): a night that
-   * falls on a major holiday costs +20%; New Year's Eve and Valentine's Day +30%. Only that
+   * falls on a major holiday costs +35%; New Year's Eve and Valentine's Day +50%. Only that
    * night is upcharged — the rest of the stay stays at the normal rate.
    * Fixed-date holidays are MM-DD; Memorial Day, Labor Day and Thanksgiving
-   * are computed in lib/pricing.ts. Rounded to whole dollars ($249 -> $299
-   * holiday night, $324 New Year's Eve).
+   * are computed in lib/pricing.ts. Rounded to whole dollars ($249 -> $336
+   * holiday night, $374 premium night).
    */
   holidayPricing: {
-    holidayMarkupPct: 20,
-    newYearsEveMarkupPct: 30,
+    holidayMarkupPct: 35,
+    newYearsEveMarkupPct: 50,
     fixedHolidays: ["01-01", "07-04", "12-24", "12-25"],
-    /** +30% nights besides New Year's Eve. */
+    /** +50% nights besides New Year's Eve. */
     premiumHolidays: ["02-14"],
     /** Promo codes that waive the holiday-night markup entirely (Nick's call 2026-12-16). */
     freePromoCodes: ["WAIVEHOLIDAY"],
