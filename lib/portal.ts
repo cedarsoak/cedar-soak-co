@@ -4,7 +4,7 @@ import { accountLink } from "./customer-auth";
 import { query, sql } from "./db";
 import { formatDate, hoursUntilRentalStart, pickupDate, todayIso } from "./dates";
 import { sendBookingChangedEmails, sendCancellationEmails } from "./emails";
-import { bonusNightQualifies, dollars, packageCents, packageLabel } from "./pricing";
+import { bonusNightQualifies, cancellationNoticeHoursForStay, cancellationNoticeLabel, dollars, packageCents, packageLabel, stayIncludesHoliday } from "./pricing";
 import { getStripe, isStripeConfigured, closeStripePayment } from "./stripe";
 import { revokeCreditsFrom } from "./referrals";
 
@@ -24,9 +24,14 @@ export function maxExtraNights(b: Booking): number {
   return Math.max(0, BOOKING.maxNights - b.nights);
 }
 
-export function cancellationTerms(b: Booking): { refundDeposit: boolean; hours: number } {
+export function cancellationTerms(b: Booking): { refundDeposit: boolean; hours: number; noticeHours: number; noticeLabel: string; holiday: boolean } {
   const hours = hoursUntilRentalStart(b.startDate);
-  return { refundDeposit: hours >= BOOKING.cancellationNoticeHours, hours };
+  // Bookings made before the Dec 28, 2026 holiday rule keep the 48-hour terms they booked under.
+  const grandfathered = b.createdAt < new Date("2026-12-28T00:00:00-05:00");
+  const holiday = !grandfathered && stayIncludesHoliday(b.startDate, b.nights);
+  const noticeHours = grandfathered ? BOOKING.cancellationNoticeHours : cancellationNoticeHoursForStay(b.startDate, b.nights);
+  const noticeLabel = grandfathered ? `${BOOKING.cancellationNoticeHours} hours` : cancellationNoticeLabel(b.startDate, b.nights);
+  return { refundDeposit: hours >= noticeHours, hours, noticeHours, noticeLabel, holiday };
 }
 
 async function afterChange(bookingId: string, summary: string): Promise<void> {
@@ -88,7 +93,7 @@ export async function cancelByCustomer(b: Booking): Promise<PortalResult> {
   if (b.status !== "confirmed" || todayIso() >= b.startDate) {
     return { ok: false, message: "This booking can't be cancelled online. Call or text us." };
   }
-  const { refundDeposit } = cancellationTerms(b);
+  const { refundDeposit, noticeLabel } = cancellationTerms(b);
   const payments = await getPayments(b.id);
   const open = refundable(payments);
   const refunded: string[] = [];
@@ -134,7 +139,7 @@ export async function cancelByCustomer(b: Booking): Promise<PortalResult> {
   const depositStatus = refundDeposit ? (ownerTodo.some((t) => t.includes("deposit")) ? b.depositStatus : "refunded") : "retained";
   await sql`
     UPDATE bookings SET status = 'cancelled', cancelled_at = now(), deposit_status = ${b.depositStatus === "unpaid" ? "unpaid" : depositStatus}::text,
-      admin_notes = concat_ws(E'\n', admin_notes, ${`[Cancelled by customer online${refundDeposit ? "" : " — under " + BOOKING.cancellationNoticeHours + "h notice, deposit kept"}]`}::text),
+      admin_notes = concat_ws(E'\n', admin_notes, ${`[Cancelled by customer online${refundDeposit ? "" : " — under " + noticeLabel + " notice, deposit kept"}]`}::text),
       updated_at = now()
     WHERE id = ${b.id}`;
 
@@ -142,7 +147,7 @@ export async function cancelByCustomer(b: Booking): Promise<PortalResult> {
     ? refunded.length
       ? `We've refunded ${refunded.join(" and ")} to your card. It usually shows up in 5–10 business days.`
       : "Nothing was charged that needs refunding."
-    : `Because this was less than ${BOOKING.cancellationNoticeHours} hours before delivery, the deposit is kept as described in the rental agreement.`;
+    : `Because this was less than ${noticeLabel} before delivery, the deposit is kept as described in the rental agreement.`;
   await revokeCreditsFrom(b.id).catch((err) => console.error("revoke referral credit failed", err));
   await sendCancellationEmails(b, summary, ownerTodo.length ? ownerTodo.join("; ") : null);
   return { ok: true, message: `Your booking is cancelled. ${summary}` };

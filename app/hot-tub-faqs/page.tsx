@@ -44,7 +44,7 @@ const FAQS = [
   },
   {
     q: "What is your cancellation policy?",
-    a: "Cancellations made at least 48 hours before your delivery date will receive a full refund of your deposit. Cancellations with less than 48 hours' notice forfeit the deposit. Please notify us as soon as possible if your plans change.",
+    a: "Standard rentals: cancellations made at least 48 hours (2 days) before your delivery date receive a full refund of your deposit. Holiday rentals — any stay that includes a major holiday night — require at least 7 days' notice before delivery for a full deposit refund. Cancellations with less notice than required forfeit the deposit. Your exact deadline is shown during booking and in your account. Please notify us as soon as possible if your plans change.",
   },
   {
     q: "Are your hot tubs safe to use?",

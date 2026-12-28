@@ -377,10 +377,10 @@ async function UpcomingCard({ b }: { b: Booking }) {
               <form action={cancelBooking.bind(null, b.id)}>
                 <p className="bk-fine" style={{ marginTop: 0 }}>
                   {terms.refundDeposit
-                    ? `You're more than ${BOOKING.cancellationNoticeHours} hours before delivery, so your deposit${
+                    ? `You're more than ${terms.noticeLabel} before delivery${terms.holiday ? " (holiday cancellation policy)" : ""}, so your deposit${
                         t.rentalPaidCents > 0 ? " and any payments" : ""
                       } will be refunded to your card.`
-                    : `You're less than ${BOOKING.cancellationNoticeHours} hours before delivery, so the ${dollars(
+                    : `You're less than ${terms.noticeLabel} before delivery${terms.holiday ? " (holiday cancellation policy)" : ""}, so the ${dollars(
                         t.depositPaidCents
                       )} deposit is kept, as described in the rental agreement.`}
                 </p>

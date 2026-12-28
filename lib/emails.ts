@@ -1,7 +1,7 @@
 import { BOOKING } from "./booking-config";
 import { Booking, BookingTotals } from "./bookings";
 import { formatDate, formatRange } from "./dates";
-import { dollars, packageLabel } from "./pricing";
+import { cancellationNoticeLabel, dollars, packageLabel, stayIncludesHoliday } from "./pricing";
 import { CONTACT_TO_EMAIL, FROM_EMAIL, getResendClient, renderNotificationEmail } from "./resend";
 
 // All emails go through Resend (already used by the site's contact forms).
@@ -124,7 +124,7 @@ export async function sendBookingConfirmedEmails(
         needsWaiver
           ? `You can also see your rental, pay your balance, change your package or extend your stay any time: ${links.accountUrl}`
           : `Your signed Rental Agreement is attached. Please share the safety rules with your guests — each adult guest signs the Guest Acknowledgment (last page) before soaking.`,
-        `Need to cancel? Give us at least ${BOOKING.cancellationNoticeHours} hours' notice before delivery to get your deposit back.`,
+        `Need to cancel? ${stayIncludesHoliday(b.startDate, b.nights) ? "Your dates include a holiday, so our holiday cancellation policy applies: give" : "Give"} us at least ${cancellationNoticeLabel(b.startDate, b.nights)}' notice before delivery to get your deposit back.`,
       ],
     }),
     attachments,

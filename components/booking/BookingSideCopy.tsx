@@ -24,7 +24,7 @@ export default function BookingSideCopy({ heading = "Reserve your escape." }: { 
           that {dollars(BOOKING.delivery.feeCents)} + {dollars(BOOKING.delivery.perMileCents)}/mile.
         </div>
         <div className="row">
-          <span className="dot"></span> Free cancellation up to {BOOKING.cancellationNoticeHours} hours before delivery.
+          <span className="dot"></span> Free cancellation up to {BOOKING.cancellationNoticeHours} hours before delivery ({BOOKING.holidayCancellationNoticeDays} days for holiday stays).
         </div>
         <div className="row">
           <span className="dot"></span> Questions first? {BOOKING.businessPhone} &middot; {BOOKING.businessEmail}

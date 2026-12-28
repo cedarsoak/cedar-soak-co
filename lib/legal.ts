@@ -6,7 +6,7 @@
 
 import { BOOKING } from "./booking-config";
 
-export const LEGAL_EFFECTIVE_DATE = "October 7, 2026";
+export const LEGAL_EFFECTIVE_DATE = "December 28, 2026";
 
 export type LegalBlock = { type: "p"; text: string } | { type: "ul"; items: string[] };
 
@@ -89,7 +89,8 @@ export function termsSections(): LegalSection[] {
         {
           type: "ul",
           items: [
-            `Cancel at least ${BOOKING.cancellationNoticeHours} hours before your delivery date and your deposit is refunded in full. With less than ${BOOKING.cancellationNoticeHours} hours' notice, the deposit is forfeited.`,
+            `Standard rentals: cancel at least ${BOOKING.cancellationNoticeHours} hours (2 days) before your delivery date and your deposit is refunded in full. With less notice, the deposit is forfeited.`,
+            `Holiday rentals: if any night of your stay falls on a major holiday (New Year's Day, Valentine's Day, Memorial Day, Independence Day, Labor Day, Thanksgiving, Christmas Eve, Christmas Day, or New Year's Eve), cancel at least ${BOOKING.holidayCancellationNoticeDays} days before your delivery date for a full deposit refund. With less than ${BOOKING.holidayCancellationNoticeDays} days' notice, the deposit is forfeited. The cancellation deadline for your specific dates is shown during booking and in your account.`,
             "To change your dates, contact us as early as you can. Changes depend on availability.",
             "Weather before delivery: if severe weather, a burn ban or another safety problem is expected, we will first work with you to reschedule. A refund is a last resort, offered only if we cannot reschedule your rental. Cedar Soak decides, at its sole discretion, whether conditions justify rescheduling or cancelling.",
             "Weather during your rental: once the tub has been delivered, we do not offer refunds for severe weather, a burn ban, or nights you choose not to use. We may, at our discretion, offer a rain check toward a future rental.",

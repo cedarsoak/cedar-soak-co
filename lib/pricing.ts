@@ -144,6 +144,30 @@ export function holidayMarkupPct(isoDate: string): number {
   return computed.includes(isoDate) ? BOOKING.holidayPricing.holidayMarkupPct : 0;
 }
 
+/** True when any night of the stay falls on a major/premium holiday. */
+export function stayIncludesHoliday(startIso: string, nights: number): boolean {
+  const start = new Date(`${startIso}T00:00:00Z`);
+  for (let i = 0; i < nights; i++) {
+    const d = new Date(start.getTime() + i * 86400000);
+    if (holidayMarkupPct(d.toISOString().slice(0, 10)) > 0) return true;
+  }
+  return false;
+}
+
+/** Cancellation notice (hours) for a stay: 7 days if it includes a holiday, else 48 hours. */
+export function cancellationNoticeHoursForStay(startIso: string | null | undefined, nights: number): number {
+  return startIso && stayIncludesHoliday(startIso, nights)
+    ? BOOKING.holidayCancellationNoticeDays * 24
+    : BOOKING.cancellationNoticeHours;
+}
+
+/** Customer-facing label, e.g. "7 days" for holiday stays, "48 hours" otherwise. */
+export function cancellationNoticeLabel(startIso: string | null | undefined, nights: number): string {
+  return cancellationNoticeHoursForStay(startIso, nights) >= 24 * BOOKING.holidayCancellationNoticeDays
+    ? `${BOOKING.holidayCancellationNoticeDays} days`
+    : `${BOOKING.cancellationNoticeHours} hours`;
+}
+
 /** Total holiday markup for a stay, rounded to whole dollars per holiday night. */
 export function holidayMarkupCents(startIso: string, nights: number, rate: number = BOOKING.nightlyRateCents): number {
   let total = 0;

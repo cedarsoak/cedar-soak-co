@@ -4,7 +4,7 @@ import "./booking.css";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BOOKING, luxAvailable } from "@/lib/booking-config";
 import { addDays, earliestBookableDate, eachDay, formatDate, latestBookableDate, occupiedRange, pickupDate } from "@/lib/dates";
-import { bonusNightQualifies, computePrice, dollars, isBonusPromo, isHolidayFreePromo, normalizePromo, stayLabel } from "@/lib/pricing";
+import { bonusNightQualifies, cancellationNoticeLabel, computePrice, dollars, isBonusPromo, isHolidayFreePromo, normalizePromo, stayIncludesHoliday, stayLabel } from "@/lib/pricing";
 import AvailabilityCalendar from "./AvailabilityCalendar";
 import AgreementText from "./AgreementText";
 
@@ -755,7 +755,7 @@ export default function BookingWizard({ cancelled = false }: { cancelled?: boole
                 {BOOKING.depositAppliesToRental
                   ? `Your deposit counts toward the rental. `
                   : `The ${dollars(quote.price.depositCents)} deposit holds your date and covers accidental damage; it's refunded after pickup if there's no damage. `}
-                {BOOKING.balanceDueText} Cancel at least {BOOKING.cancellationNoticeHours} hours before delivery to get your deposit back.
+                {BOOKING.balanceDueText} {startDate && stayIncludesHoliday(startDate, nights) ? "Your dates include a holiday, so our holiday cancellation policy applies: cancel" : "Cancel"} at least {cancellationNoticeLabel(startDate, nights)} before delivery to get your deposit back.
                 {quote.deliveryMiles !== null && quote.price.deliveryCents ? " Delivery is estimated from your address and confirmed before your rental." : ""}
               </p>
             </div>
@@ -781,7 +781,7 @@ export default function BookingWizard({ cancelled = false }: { cancelled?: boole
             </button>
           )}
           <p className="bk-secure">
-            By paying, you agree to the deposit and {BOOKING.cancellationNoticeHours}-hour cancellation terms above.
+            By paying, you agree to the deposit and {cancellationNoticeLabel(startDate, nights)} cancellation terms above.
           </p>
           <p className="bk-secure">Payments are processed securely by Stripe. Your dates are held for {BOOKING.holdMinutes - 5} minutes while you pay.</p>
         </div>

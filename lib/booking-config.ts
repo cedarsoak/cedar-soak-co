@@ -154,6 +154,8 @@ export const BOOKING = {
 
   /** Hours of notice needed to get the deposit back when cancelling (Rental Agreement, section 8). */
   cancellationNoticeHours: 48,
+  /** Days of notice needed when any night of the stay falls on a major holiday (Nick, 2026-12-28). */
+  holidayCancellationNoticeDays: 7,
   /** Days the client has to pay a balance or damage invoice (Stripe Invoicing). */
   invoiceDaysUntilDue: 7,
 

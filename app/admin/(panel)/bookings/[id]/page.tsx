@@ -4,6 +4,7 @@ import { BOOKING } from "@/lib/booking-config";
 import { computeTotals, getBooking, getFiles, getPayments, Payment } from "@/lib/bookings";
 import { diffDays, formatDate, formatDateTime, todayIso } from "@/lib/dates";
 import { dollars, packageLabel, stayLabel } from "@/lib/pricing";
+import { cancellationTerms } from "@/lib/portal";
 import { isStripeConfigured, siteUrl } from "@/lib/stripe";
 import {
   cancelPaymentLink,
@@ -56,6 +57,7 @@ export default async function BookingDetail({
   const t = computeTotals(b, payments);
   const today = todayIso();
   const hoursToStart = diffDays(today, b.startDate) * 24;
+  const cancelTerms = cancellationTerms(b);
   const fullAddress = [b.address, b.city, b.state, b.zip].filter(Boolean).join(", ");
   const q = encodeURIComponent(fullAddress);
   const satelliteUrl = `https://maps.google.com/maps?q=${q}&t=k&z=20`;
@@ -222,8 +224,8 @@ export default async function BookingDetail({
             </div>
             {b.status !== "cancelled" && b.depositStatus === "held" && (
               <p className="muted" style={{ marginTop: 10 }}>
-                Cancellation policy: {hoursToStart >= BOOKING.cancellationNoticeHours ? "more" : "less"} than {BOOKING.cancellationNoticeHours} hours before
-                delivery → deposit {hoursToStart >= BOOKING.cancellationNoticeHours ? "is refunded" : "is forfeited"}.
+                Cancellation policy{cancelTerms.holiday ? " (holiday stay)" : ""}: {hoursToStart >= cancelTerms.noticeHours ? "more" : "less"} than {cancelTerms.noticeLabel} before
+                delivery → deposit {hoursToStart >= cancelTerms.noticeHours ? "is refunded" : "is forfeited"}.
               </p>
             )}
           </div>
