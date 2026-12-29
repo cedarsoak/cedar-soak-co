@@ -75,7 +75,7 @@ export default async function BookingDetail({
   const actor = sp.actor ?? "Nick";
   const checklist = tab === "booking" || tab === "activity" ? [] : await getChecklist(b.id, tab);
   const checklistEvents = tab === "booking" || tab === "activity" ? [] : await getChecklistEvents(b.id);
-  const activity = tab === "activity" ? await getActivity(b.id) : [];
+  const activity = await getActivity(b.id);
   const notes = tab === "activity" ? await getNotes(b.id) : [];
   const doneCount = checklist.filter((i) => i.checked).length;
 
@@ -186,17 +186,6 @@ export default async function BookingDetail({
                 <p style={{ margin: "4px 0 0", whiteSpace: "pre-wrap" }}>{note.body}</p>
               </div>
             ))}
-          </div>
-          <div className="ad-card">
-            <h2>Activity log</h2>
-            <p style={{ fontSize: 13, marginBottom: 10 }}>Outbound emails, payments, checklist actions and notes. Inbound email/texts join this feed when those integrations are connected.</p>
-            {activity.length === 0 ? <p style={{ fontSize: 13 }}>No activity yet.</p> : (
-              <ul style={{ fontSize: 13, paddingLeft: 18 }}>
-                {activity.map((a) => (
-                  <li key={a.id}>{formatDateTime(a.createdAt)} — [{a.channel}] {a.summary} · {a.actor}{a.detail ? ` — ${a.detail}` : ""}</li>
-                ))}
-              </ul>
-            )}
           </div>
         </>
       )}
@@ -684,6 +673,18 @@ export default async function BookingDetail({
         </div>
       </div>
       )}
+
+      <details className="ad-card" style={{ marginTop: 18 }}>
+        <summary style={{ cursor: "pointer", fontWeight: 600 }}>Activity log ({activity.length})</summary>
+        <p style={{ fontSize: 13, margin: "10px 0" }}>Outbound emails, payments, checklist actions and notes. Inbound email/texts join this feed when those integrations are connected.</p>
+        {activity.length === 0 ? <p style={{ fontSize: 13 }}>No activity yet.</p> : (
+          <ul style={{ fontSize: 13, paddingLeft: 18 }}>
+            {activity.map((a) => (
+              <li key={a.id}>{formatDateTime(a.createdAt)} — [{a.channel}] {a.summary} · {a.actor}{a.detail ? ` — ${a.detail}` : ""}</li>
+            ))}
+          </ul>
+        )}
+      </details>
     </>
   );
 }
