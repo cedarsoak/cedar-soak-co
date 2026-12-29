@@ -213,7 +213,7 @@ export async function sendPaymentReceivedCustomerEmail(b: Booking, amountCents: 
       title: `Thank you, ${b.firstName}`,
       intro: [
         `We've received your ${what.toLowerCase()} payment of ${dollars(amountCents)} for your Cedar Soak rental ${formatRange(b.startDate, b.endDate)}.`,
-        "You're all set on payment. We'll confirm your delivery window before your rental begins — if anything changes on your end, just reply to this email.",
+        "You're all set on payment. We'll confirm your delivery window the day before, and if anything changes on your end in the meantime, just reply to this email or text us at 937-604-6399.",
       ],
       rows: [
         ["Booking", b.ref],
