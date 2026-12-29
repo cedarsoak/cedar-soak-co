@@ -205,6 +205,26 @@ export async function sendPaymentReceivedOwnerEmail(b: Booking, amountCents: num
   });
 }
 
+export async function sendPaymentReceivedCustomerEmail(b: Booking, amountCents: number, what: string): Promise<void> {
+  await send({
+    to: b.email,
+    subject: `Thank you — payment received (${b.ref})`,
+    html: renderCustomerEmail({
+      title: `Thank you, ${b.firstName}`,
+      intro: [
+        `We've received your ${what.toLowerCase()} payment of ${dollars(amountCents)} for your Cedar Soak rental ${formatRange(b.startDate, b.endDate)}.`,
+        "You're all set on payment. We'll confirm your delivery window before your rental begins — if anything changes on your end, just reply to this email.",
+      ],
+      rows: [
+        ["Booking", b.ref],
+        ["Dates", formatRange(b.startDate, b.endDate)],
+        ["Payment received", dollars(amountCents)],
+      ],
+      outro: ["Thanks for choosing Cedar Soak. We can't wait for you to soak.", "— Nick & Sarah, Cedar Soak Co."],
+    }),
+  });
+}
+
 export async function sendWaiverSignedOwnerEmail(b: Booking): Promise<void> {
   await send({
     to: CONTACT_TO_EMAIL,

@@ -124,6 +124,32 @@ const SCHEMA: string[] = [
     created_at timestamptz NOT NULL DEFAULT now()
   )`,
   // Stripe customers + invoices (balance and damage charges are billed as Stripe Invoices)
+  `CREATE TABLE IF NOT EXISTS booking_checklist_items (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    booking_id uuid NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    kind text NOT NULL,
+    item_key text NOT NULL,
+    label text NOT NULL,
+    reading_unit text,
+    checked boolean NOT NULL DEFAULT false,
+    reading text,
+    note text,
+    updated_by text,
+    updated_at timestamptz,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (booking_id, kind, item_key)
+  )`,
+  `CREATE TABLE IF NOT EXISTS booking_checklist_events (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    booking_id uuid NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    kind text NOT NULL,
+    item_key text NOT NULL,
+    action text NOT NULL,
+    detail text,
+    actor text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS booking_checklist_events_booking_idx ON booking_checklist_events (booking_id, created_at DESC)`,
   `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS stripe_customer_id text`,
   `ALTER TABLE payments ADD COLUMN IF NOT EXISTS stripe_invoice_id text UNIQUE`,
 ];

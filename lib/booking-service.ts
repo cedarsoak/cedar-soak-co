@@ -17,7 +17,7 @@ import {
 } from "./bookings";
 import { query, sql } from "./db";
 import { earliestBookableDate, isIsoDate, latestBookableDate, pickupDate } from "./dates";
-import { sendBookingConfirmedEmails, sendPaymentReceivedOwnerEmail, sendWaiverSignedCustomerEmail, sendWaiverSignedOwnerEmail } from "./emails";
+import { sendBookingConfirmedEmails, sendPaymentReceivedCustomerEmail, sendPaymentReceivedOwnerEmail, sendWaiverSignedCustomerEmail, sendWaiverSignedOwnerEmail } from "./emails";
 import { addLeadToBrevo } from "./brevo";
 import { accountLink } from "./customer-auth";
 import { applyAvailableCredits, availableCreditCents as creditFor, grantReferralCredit } from "./referrals";
@@ -340,7 +340,9 @@ export async function finalizeCheckoutSession(session: Stripe.Checkout.Session):
   const booking = await getBooking(bookingId);
   if (booking) {
     await sql`UPDATE bookings SET updated_at = now() WHERE id = ${bookingId}`;
-    await sendPaymentReceivedOwnerEmail(booking, payment.amountCents, payment.kind === "damage" ? "Damage charge" : payment.kind === "balance" ? "Rental balance" : "Payment");
+    const what = payment.kind === "damage" ? "Damage charge" : payment.kind === "balance" ? "Rental balance" : "Payment";
+    await sendPaymentReceivedOwnerEmail(booking, payment.amountCents, what);
+    await sendPaymentReceivedCustomerEmail(booking, payment.amountCents, what);
   }
   return booking;
 }
@@ -387,6 +389,7 @@ export async function finalizeInvoicePaid(invoice: Stripe.Invoice): Promise<Book
   await sql`UPDATE bookings SET updated_at = now() WHERE id = ${bookingId}`;
   const what = payment.kind === "damage" ? "Damage charge" : payment.kind === "balance" ? "Rental balance" : "Payment";
   await sendPaymentReceivedOwnerEmail(booking, payment.amountCents, `${what} (invoice ${invoice.number ?? invoice.id})`);
+  await sendPaymentReceivedCustomerEmail(booking, payment.amountCents, what);
   return booking;
 }
 

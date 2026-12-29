@@ -14,6 +14,7 @@ import {
   Payment,
 } from "@/lib/bookings";
 import { query, sql } from "@/lib/db";
+import { ChecklistKind, updateChecklistItem } from "@/lib/checklists";
 import { isIsoDate, pickupDate } from "@/lib/dates";
 import { sendPaymentLinkEmail, sendWaiverLinkEmail } from "@/lib/emails";
 import { dollars, packageCents, parseDollarsToCents } from "@/lib/pricing";
@@ -391,4 +392,31 @@ export async function removeBlockedDates(blockId: string): Promise<void> {
   await requireAdmin();
   await sql`DELETE FROM blocked_dates WHERE id = ${blockId}`;
   redirect(`/admin/availability?msg=${encodeURIComponent("Dates reopened.")}`);
+}
+
+// ---------------------------------------------------------------------------
+// Booking checklists (delivery / water / pickup) — every action audited
+// ---------------------------------------------------------------------------
+
+export async function saveChecklistItem(fd: FormData): Promise<void> {
+  await requireAdmin();
+  const bookingId = s(fd, "bookingId", 60);
+  const kind = s(fd, "kind", 20) as ChecklistKind;
+  const itemKey = s(fd, "itemKey", 60);
+  const actor = s(fd, "actor", 60) || "Admin";
+  if (!bookingId || !["delivery", "water", "pickup"].includes(kind) || !itemKey) {
+    backErr(bookingId, "Checklist item could not be saved.");
+  }
+  await updateChecklistItem(
+    bookingId,
+    kind,
+    itemKey,
+    {
+      checked: fd.get("checked") === "on",
+      reading: s(fd, "reading", 40) || null,
+      note: s(fd, "note", 500) || null,
+    },
+    actor,
+  );
+  redirect(`/admin/bookings/${bookingId}?tab=${kind}&actor=${encodeURIComponent(actor)}&msg=${encodeURIComponent("Checklist saved.")}`);
 }
