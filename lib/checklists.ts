@@ -1,4 +1,5 @@
 import { sql } from "./db";
+import { logActivity } from "./activity";
 
 // Per-booking operational checklists (delivery / water / pickup).
 // Every action is written to booking_checklist_events with who + when,
@@ -148,4 +149,5 @@ export async function updateChecklistItem(
   await sql`
     INSERT INTO booking_checklist_events (booking_id, kind, item_key, action, detail, actor)
     VALUES (${bookingId}, ${kind}, ${itemKey}, ${changes.join(", ") || "saved"}, ${patch.note}, ${actor})`;
+  await logActivity(bookingId, "checklist", `${kind}/${itemKey}: ${changes.join(", ") || "saved"}`, actor, patch.note);
 }

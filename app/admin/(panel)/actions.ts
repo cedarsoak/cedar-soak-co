@@ -15,6 +15,7 @@ import {
 } from "@/lib/bookings";
 import { query, sql } from "@/lib/db";
 import { ChecklistKind, updateChecklistItem } from "@/lib/checklists";
+import { addNote } from "@/lib/activity";
 import { isIsoDate, pickupDate } from "@/lib/dates";
 import { sendPaymentLinkEmail, sendWaiverLinkEmail } from "@/lib/emails";
 import { dollars, packageCents, parseDollarsToCents } from "@/lib/pricing";
@@ -419,4 +420,14 @@ export async function saveChecklistItem(fd: FormData): Promise<void> {
     actor,
   );
   redirect(`/admin/bookings/${bookingId}?tab=${kind}&actor=${encodeURIComponent(actor)}&msg=${encodeURIComponent("Checklist saved.")}`);
+}
+
+export async function saveBookingNote(fd: FormData): Promise<void> {
+  await requireAdmin();
+  const bookingId = s(fd, "bookingId", 60);
+  const body = s(fd, "body", 4000);
+  const actor = s(fd, "actor", 60) || "Admin";
+  if (!bookingId || !body) backErr(bookingId, "Write a note first.");
+  await addNote(bookingId, body, actor);
+  redirect(`/admin/bookings/${bookingId}?tab=activity&actor=${encodeURIComponent(actor)}&msg=${encodeURIComponent("Note saved.")}`);
 }

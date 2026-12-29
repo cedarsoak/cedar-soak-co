@@ -150,6 +150,23 @@ const SCHEMA: string[] = [
     created_at timestamptz NOT NULL DEFAULT now()
   )`,
   `CREATE INDEX IF NOT EXISTS booking_checklist_events_booking_idx ON booking_checklist_events (booking_id, created_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS booking_activity (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    booking_id uuid NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    channel text NOT NULL,
+    summary text NOT NULL,
+    detail text,
+    actor text NOT NULL DEFAULT 'System',
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS booking_activity_booking_idx ON booking_activity (booking_id, created_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS booking_notes (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    booking_id uuid NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    body text NOT NULL,
+    author text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
   `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS stripe_customer_id text`,
   `ALTER TABLE payments ADD COLUMN IF NOT EXISTS stripe_invoice_id text UNIQUE`,
 ];

@@ -3,6 +3,7 @@ import { Booking, BookingTotals } from "./bookings";
 import { formatDate, formatRange } from "./dates";
 import { cancellationNoticeLabel, dollars, packageLabel, stayIncludesHoliday } from "./pricing";
 import { CONTACT_TO_EMAIL, FROM_EMAIL, getResendClient, renderNotificationEmail } from "./resend";
+import { logActivity } from "./activity";
 
 // All emails go through Resend (already used by the site's contact forms).
 // Emails never block a booking: if sending fails, it's logged and skipped.
@@ -105,6 +106,7 @@ export async function sendBookingConfirmedEmails(
 ): Promise<void> {
   const attachments = waiverPdf ? [{ filename: `CedarSoak-Rental-Agreement-${b.ref}.pdf`, content: waiverPdf }] : undefined;
   const needsWaiver = !b.waiverSignedAt && links.waiverUrl;
+  await logActivity(b.id, "email-out", "Booking confirmation sent (deposit received)");
 
   await send({
     to: b.email,
@@ -206,6 +208,7 @@ export async function sendPaymentReceivedOwnerEmail(b: Booking, amountCents: num
 }
 
 export async function sendPaymentReceivedCustomerEmail(b: Booking, amountCents: number, what: string): Promise<void> {
+  await logActivity(b.id, "email-out", `Payment thank-you sent (${what} ${dollars(amountCents)})`);
   await send({
     to: b.email,
     subject: `Thank you — payment received (${b.ref})`,
@@ -239,6 +242,7 @@ export async function sendWaiverSignedOwnerEmail(b: Booking): Promise<void> {
 }
 
 export async function sendWaiverSignedCustomerEmail(b: Booking, pdf: Buffer, accountUrl: string): Promise<void> {
+  await logActivity(b.id, "email-out", "Signed rental agreement sent");
   await send({
     to: b.email,
     subject: `Your signed Cedar Soak rental agreement (${b.ref})`,

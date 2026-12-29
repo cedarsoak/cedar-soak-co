@@ -6,6 +6,7 @@ import { diffDays, formatDate, formatDateTime, todayIso } from "@/lib/dates";
 import { dollars, packageLabel, stayLabel } from "@/lib/pricing";
 import { cancellationTerms } from "@/lib/portal";
 import { CHECKLIST_TEMPLATES, ChecklistKind, getChecklist, getChecklistEvents } from "@/lib/checklists";
+import { getActivity, getNotes } from "@/lib/activity";
 import { isStripeConfigured, siteUrl } from "@/lib/stripe";
 import {
   cancelPaymentLink,
@@ -17,6 +18,7 @@ import {
   sendWaiverLink,
   setBookingStatus,
   setDepositStatus,
+  saveBookingNote,
   saveChecklistItem,
   updateBooking,
 } from "../../actions";
@@ -69,10 +71,12 @@ export default async function BookingDetail({
   const refundedFor = (p: Payment) =>
     payments.filter((r) => r.refundOf === p.id && r.status === "paid").reduce((sum, r) => sum - r.amountCents, 0);
   const stripeOn = isStripeConfigured();
-  const tab = (["delivery", "water", "pickup"].includes(sp.tab ?? "") ? sp.tab : "booking") as "booking" | ChecklistKind;
+  const tab = (["delivery", "water", "pickup", "activity"].includes(sp.tab ?? "") ? sp.tab : "booking") as "booking" | "activity" | ChecklistKind;
   const actor = sp.actor ?? "Nick";
-  const checklist = tab === "booking" ? [] : await getChecklist(b.id, tab);
-  const checklistEvents = tab === "booking" ? [] : await getChecklistEvents(b.id);
+  const checklist = tab === "booking" || tab === "activity" ? [] : await getChecklist(b.id, tab);
+  const checklistEvents = tab === "booking" || tab === "activity" ? [] : await getChecklistEvents(b.id);
+  const activity = tab === "activity" ? await getActivity(b.id) : [];
+  const notes = tab === "activity" ? await getNotes(b.id) : [];
   const doneCount = checklist.filter((i) => i.checked).length;
 
   return (
@@ -116,6 +120,7 @@ export default async function BookingDetail({
 
       <nav className="ad-tabs" style={{ marginTop: 14 }}>
         <Link href={`/admin/bookings/${b.id}`} className={tab === "booking" ? "is-on" : ""}>Booking</Link>
+        <Link href={`/admin/bookings/${b.id}?tab=activity&actor=${encodeURIComponent(actor)}`} className={tab === "activity" ? "is-on" : ""}>Activity &amp; Notes</Link>
         {(Object.keys(CHECKLIST_TEMPLATES) as ChecklistKind[]).map((k) => (
           <Link key={k} href={`/admin/bookings/${b.id}?tab=${k}&actor=${encodeURIComponent(actor)}`} className={tab === k ? "is-on" : ""}>
             {CHECKLIST_TEMPLATES[k].title}
@@ -123,7 +128,7 @@ export default async function BookingDetail({
         ))}
       </nav>
 
-      {tab !== "booking" && (
+      {tab !== "booking" && tab !== "activity" && (
         <div className="ad-card">
           <h2>{CHECKLIST_TEMPLATES[tab].title} <span style={{ fontWeight: 400, fontSize: 13 }}>{doneCount}/{checklist.length} done</span></h2>
           <p style={{ fontSize: 13, marginBottom: 12 }}>
@@ -164,6 +169,37 @@ export default async function BookingDetail({
         </div>
       )}
 
+
+      {tab === "activity" && (
+        <>
+          <div className="ad-card">
+            <h2>Notes</h2>
+            <form action={saveBookingNote} style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
+              <input type="hidden" name="bookingId" value={b.id} />
+              <textarea name="body" placeholder="Add a note…" rows={3} style={{ flex: "1 1 100%" }} />
+              <input name="actor" defaultValue={actor} aria-label="Your name" style={{ width: 140 }} />
+              <button className="ad-btn is-sm" type="submit">Save note</button>
+            </form>
+            {notes.length === 0 ? <p style={{ fontSize: 13 }}>No notes yet.</p> : notes.map((note) => (
+              <div key={note.id} style={{ borderTop: "1px solid #E7E1D4", padding: "10px 0" }}>
+                <small style={{ opacity: 0.65 }}>{note.author} · {formatDateTime(note.createdAt)}</small>
+                <p style={{ margin: "4px 0 0", whiteSpace: "pre-wrap" }}>{note.body}</p>
+              </div>
+            ))}
+          </div>
+          <div className="ad-card">
+            <h2>Activity log</h2>
+            <p style={{ fontSize: 13, marginBottom: 10 }}>Outbound emails, payments, checklist actions and notes. Inbound email/texts join this feed when those integrations are connected.</p>
+            {activity.length === 0 ? <p style={{ fontSize: 13 }}>No activity yet.</p> : (
+              <ul style={{ fontSize: 13, paddingLeft: 18 }}>
+                {activity.map((a) => (
+                  <li key={a.id}>{formatDateTime(a.createdAt)} — [{a.channel}] {a.summary} · {a.actor}{a.detail ? ` — ${a.detail}` : ""}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </>
+      )}
       {tab === "booking" && (
       <div className="ad-grid2">
         {/* ---------------- LEFT ---------------- */}
