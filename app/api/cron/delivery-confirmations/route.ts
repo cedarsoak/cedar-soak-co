@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
       AND NOT EXISTS (
         SELECT 1 FROM booking_activity a
         WHERE a.booking_id = b.id AND a.channel = 'email-out'
-          AND a.summary LIKE 'Delivery confirmation sent%'
+          AND a.summary LIKE '%Tomorrow: your Cedar Soak delivery%'
       )`;
   let sent = 0;
   for (const row of rows) {
