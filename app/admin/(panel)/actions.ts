@@ -17,7 +17,6 @@ import { query, sql } from "@/lib/db";
 import { ChecklistKind, updateChecklistItem } from "@/lib/checklists";
 import { addNote } from "@/lib/activity";
 import { sendCustomCustomerEmail } from "@/lib/emails";
-import { getBooking } from "@/lib/bookings";
 import { isIsoDate, pickupDate } from "@/lib/dates";
 import { sendPaymentLinkEmail, sendWaiverLinkEmail } from "@/lib/emails";
 import { dollars, packageCents, parseDollarsToCents } from "@/lib/pricing";
