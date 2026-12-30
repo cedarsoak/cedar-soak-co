@@ -19,6 +19,7 @@ import {
   setBookingStatus,
   setDepositStatus,
   saveBookingNote,
+  sendBookingEmail,
   saveChecklistItem,
   updateBooking,
 } from "../../actions";
@@ -172,6 +173,17 @@ export default async function BookingDetail({
 
       {tab === "activity" && (
         <>
+
+          <div className="ad-card">
+            <h2>Email customer</h2>
+            <form action={sendBookingEmail} style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <input type="hidden" name="bookingId" value={b.id} />
+              <input name="subject" placeholder="Subject" style={{ flex: "1 1 100%" }} />
+              <textarea name="body" placeholder="Message… (blank line = new paragraph)" rows={8} style={{ flex: "1 1 100%" }} />
+              <input name="actor" defaultValue={actor} aria-label="Your name" style={{ width: 140 }} />
+              <button className="ad-btn is-sm" type="submit">Send email</button>
+            </form>
+          </div>
           <div className="ad-card">
             <h2>Notes</h2>
             <form action={saveBookingNote} style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>

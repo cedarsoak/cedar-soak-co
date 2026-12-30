@@ -366,3 +366,14 @@ export async function sendQuickInquiryAutoReply(email: string, firstName: string
     }),
   });
 }
+
+export async function sendCustomCustomerEmail(b: Booking, subject: string, body: string, actor: string): Promise<boolean> {
+  const paragraphs = body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  const ok = await send({
+    to: b.email,
+    subject,
+    html: renderCustomerEmail({ title: subject, intro: paragraphs }),
+  });
+  await logActivity(b.id, "email-out", `Custom email sent: ${subject}`, actor, body.slice(0, 300));
+  return ok;
+}

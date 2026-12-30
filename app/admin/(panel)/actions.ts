@@ -16,6 +16,8 @@ import {
 import { query, sql } from "@/lib/db";
 import { ChecklistKind, updateChecklistItem } from "@/lib/checklists";
 import { addNote } from "@/lib/activity";
+import { sendCustomCustomerEmail } from "@/lib/emails";
+import { getBooking } from "@/lib/bookings";
 import { isIsoDate, pickupDate } from "@/lib/dates";
 import { sendPaymentLinkEmail, sendWaiverLinkEmail } from "@/lib/emails";
 import { dollars, packageCents, parseDollarsToCents } from "@/lib/pricing";
@@ -430,4 +432,17 @@ export async function saveBookingNote(fd: FormData): Promise<void> {
   if (!bookingId || !body) backErr(bookingId, "Write a note first.");
   await addNote(bookingId, body, actor);
   redirect(`/admin/bookings/${bookingId}?tab=activity&actor=${encodeURIComponent(actor)}&msg=${encodeURIComponent("Note saved.")}`);
+}
+
+export async function sendBookingEmail(fd: FormData): Promise<void> {
+  await requireAdmin();
+  const bookingId = s(fd, "bookingId", 60);
+  const subject = s(fd, "subject", 200);
+  const body = s(fd, "body", 8000);
+  const actor = s(fd, "actor", 60) || "Admin";
+  if (!bookingId || !subject || !body) backErr(bookingId, "Subject and message are required.");
+  const booking = await getBooking(bookingId);
+  if (!booking) backErr(bookingId, "Booking not found.");
+  const ok = await sendCustomCustomerEmail(booking!, subject, body, actor);
+  redirect(`/admin/bookings/${bookingId}?tab=activity&actor=${encodeURIComponent(actor)}&msg=${encodeURIComponent(ok ? "Email sent to customer." : "Email could not be sent — check Resend settings.")}`);
 }
