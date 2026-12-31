@@ -170,6 +170,7 @@ const SCHEMA: string[] = [
   `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS stripe_customer_id text`,
   `ALTER TABLE payments ADD COLUMN IF NOT EXISTS stripe_invoice_id text UNIQUE`,
   `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS survey_token text UNIQUE`,
+  `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS completed_at timestamptz`,
   `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS timezone text NOT NULL DEFAULT 'America/New_York'`,
   // Backfill stored timezone from delivery state for pre-existing bookings
   `UPDATE bookings SET timezone='America/Chicago' WHERE timezone='America/New_York' AND state IN ('AL','AR','IA','IL','KS','LA','MN','MO','MS','NE','ND','OK','SD','TN','TX','WI')`,
