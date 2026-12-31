@@ -22,8 +22,22 @@ import {
   sendBookingEmail,
   saveChecklistItem,
   updateBooking,
+  clockIn,
+  clockOut,
+  addManualTime,
+  updateTimeEntry,
+  deleteTimeEntry,
+  addMileage,
+  updateMileage,
+  deleteMileage,
 } from "../../actions";
 import BookingFields from "../../BookingFields";
+import Elapsed from "./elapsed";
+import {
+  TIME_ACTIVITIES, activityLabel, entryMinutes, formatMinutes,
+  getRunningEntry, getTimeEntries, toLocalInput, totalsByActivity,
+  MILEAGE_LEGS, getMileageEntries, legLabel,
+} from "@/lib/time-tracking";
 import { centsToInput, F, Flash, StatusBadge } from "../../ui";
 
 export const dynamic = "force-dynamic";
@@ -72,10 +86,15 @@ export default async function BookingDetail({
   const refundedFor = (p: Payment) =>
     payments.filter((r) => r.refundOf === p.id && r.status === "paid").reduce((sum, r) => sum - r.amountCents, 0);
   const stripeOn = isStripeConfigured();
-  const tab = (["delivery", "water", "pickup", "activity"].includes(sp.tab ?? "") ? sp.tab : "booking") as "booking" | "activity" | ChecklistKind;
+  const tab = (["delivery", "water", "pickup", "activity", "time"].includes(sp.tab ?? "") ? sp.tab : "booking") as "booking" | "activity" | "time" | ChecklistKind;
   const actor = sp.actor ?? "Nick";
-  const checklist = tab === "booking" || tab === "activity" ? [] : await getChecklist(b.id, tab);
-  const checklistEvents = tab === "booking" || tab === "activity" ? [] : await getChecklistEvents(b.id);
+  const checklist = tab === "booking" || tab === "activity" || tab === "time" ? [] : await getChecklist(b.id, tab);
+  const checklistEvents = tab === "booking" || tab === "activity" || tab === "time" ? [] : await getChecklistEvents(b.id);
+  const timeEntries = tab === "time" ? await getTimeEntries(b.id) : [];
+  const running = tab === "time" ? await getRunningEntry(b.id) : null;
+  const timeTotal = timeEntries.reduce((sum, e) => sum + entryMinutes(e), 0);
+  const mileageEntries = tab === "time" ? await getMileageEntries(b.id) : [];
+  const mileageTotal = mileageEntries.reduce((sum, m) => sum + m.miles, 0);
   const activity = await getActivity(b.id);
   const notes = tab === "activity" ? await getNotes(b.id) : [];
   const doneCount = checklist.filter((i) => i.checked).length;
@@ -122,6 +141,7 @@ export default async function BookingDetail({
       <nav className="ad-tabs" style={{ marginTop: 14 }}>
         <Link href={`/admin/bookings/${b.id}`} className={tab === "booking" ? "is-on" : ""}>Booking</Link>
         <Link href={`/admin/bookings/${b.id}?tab=activity&actor=${encodeURIComponent(actor)}`} className={tab === "activity" ? "is-on" : ""}>Activity &amp; Notes</Link>
+        <Link href={`/admin/bookings/${b.id}?tab=time`} className={tab === "time" ? "is-on" : ""}>⏱ Time &amp; mileage</Link>
         {(Object.keys(CHECKLIST_TEMPLATES) as ChecklistKind[]).map((k) => (
           <Link key={k} href={`/admin/bookings/${b.id}?tab=${k}&actor=${encodeURIComponent(actor)}`} className={tab === k ? "is-on" : ""}>
             {CHECKLIST_TEMPLATES[k].title}
@@ -129,7 +149,7 @@ export default async function BookingDetail({
         ))}
       </nav>
 
-      {tab !== "booking" && tab !== "activity" && (
+      {tab !== "booking" && tab !== "activity" && tab !== "time" && (
         <div className="ad-card">
           <h2>{CHECKLIST_TEMPLATES[tab].title} <span style={{ fontWeight: 400, fontSize: 13 }}>{doneCount}/{checklist.length} done</span></h2>
           <p style={{ fontSize: 13, marginBottom: 12 }}>
@@ -170,6 +190,132 @@ export default async function BookingDetail({
         </div>
       )}
 
+
+      {tab === "time" && (
+        <>
+          <div className="ad-card">
+            <h2>Clock in / out <span style={{ fontWeight: 400, fontSize: 13 }}>total on this job: {formatMinutes(timeTotal)}</span></h2>
+            {running ? (
+              <form action={clockOut.bind(null, b.id)} style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+                <input type="hidden" name="entryId" value={running.id} />
+                <span>🟢 Clocked in: <strong>{activityLabel(running.activity)}</strong> since {formatDateTime(running.startedAt)} · <Elapsed startedAt={running.startedAt} /></span>
+                <button className="ad-btn is-ember" type="submit">Clock out</button>
+              </form>
+            ) : (
+              <form action={clockIn.bind(null, b.id)} style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+                <select name="activity" defaultValue="prep" aria-label="Activity">
+                  {TIME_ACTIVITIES.map((a) => <option key={a.key} value={a.key}>{a.label}</option>)}
+                </select>
+                <input name="actor" defaultValue={actor} aria-label="Your name" style={{ width: 110 }} />
+                <button className="ad-btn is-ember" type="submit">▶ Clock in</button>
+              </form>
+            )}
+            <p style={{ fontSize: 13, marginTop: 10 }}>
+              Tap Clock in when you start prep, driving, setup or teardown; Clock out when that piece is done.
+              Forgot? Add it manually below. Totals feed the <Link href="/admin/time">Time report</Link>.
+            </p>
+            {totalsByActivity(timeEntries).length > 0 && (
+              <div className="ad-table-wrap"><table className="ad-table">
+                <thead><tr><th>Activity</th><th className="num">Entries</th><th className="num">Time</th></tr></thead>
+                <tbody>
+                  {totalsByActivity(timeEntries).map((t) => (
+                    <tr key={t.activity}><td>{t.label}</td><td className="num">{t.count}</td><td className="num">{formatMinutes(t.minutes)}</td></tr>
+                  ))}
+                  <tr><td><strong>Total</strong></td><td className="num"><strong>{timeEntries.length}</strong></td><td className="num"><strong>{formatMinutes(timeTotal)}</strong></td></tr>
+                </tbody>
+              </table></div>
+            )}
+          </div>
+
+          <div className="ad-card">
+            <h2>Add time manually</h2>
+            <form action={addManualTime.bind(null, b.id)} style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "end" }}>
+              <label style={{ fontSize: 13 }}>Activity<br />
+                <select name="activity" defaultValue="prep">
+                  {TIME_ACTIVITIES.map((a) => <option key={a.key} value={a.key}>{a.label}</option>)}
+                </select>
+              </label>
+              <label style={{ fontSize: 13 }}>Start<br /><input type="datetime-local" name="startedAt" required /></label>
+              <label style={{ fontSize: 13 }}>End<br /><input type="datetime-local" name="endedAt" required /></label>
+              <input name="note" placeholder="Note (optional)" style={{ flex: "1 1 160px" }} />
+              <button className="ad-btn is-sm" type="submit">Add</button>
+            </form>
+          </div>
+
+          <div className="ad-card">
+            <h2>Entries</h2>
+            {timeEntries.length === 0 ? <p style={{ fontSize: 13 }}>No time tracked on this job yet.</p> : timeEntries.map((e) => (
+              <details key={e.id} style={{ borderTop: "1px solid #E7E1D4", padding: "10px 0" }}>
+                <summary style={{ cursor: "pointer", fontSize: 14 }}>
+                  <strong>{activityLabel(e.activity)}</strong> · {formatDateTime(e.startedAt)}
+                  {e.endedAt ? ` → ${formatDateTime(e.endedAt)} · ${formatMinutes(entryMinutes(e))}` : <> · 🟢 running <Elapsed startedAt={e.startedAt} /></>}
+                  {e.note ? <span className="muted"> · {e.note}</span> : null}
+                </summary>
+                <form action={updateTimeEntry.bind(null, b.id)} style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "end", marginTop: 10 }}>
+                  <input type="hidden" name="entryId" value={e.id} />
+                  <label style={{ fontSize: 13 }}>Activity<br />
+                    <select name="activity" defaultValue={e.activity}>
+                      {TIME_ACTIVITIES.map((a) => <option key={a.key} value={a.key}>{a.label}</option>)}
+                    </select>
+                  </label>
+                  <label style={{ fontSize: 13 }}>Start<br /><input type="datetime-local" name="startedAt" defaultValue={toLocalInput(e.startedAt)} required /></label>
+                  <label style={{ fontSize: 13 }}>End (blank = running)<br /><input type="datetime-local" name="endedAt" defaultValue={e.endedAt ? toLocalInput(e.endedAt) : ""} /></label>
+                  <input name="note" placeholder="Note" defaultValue={e.note ?? ""} style={{ flex: "1 1 140px" }} />
+                  <button className="ad-btn is-sm" type="submit">Save</button>
+                </form>
+                <form action={deleteTimeEntry.bind(null, b.id)} style={{ marginTop: 8 }}>
+                  <input type="hidden" name="entryId" value={e.id} />
+                  <button className="ad-btn is-danger is-sm" type="submit">Delete entry</button>
+                </form>
+              </details>
+            ))}
+          </div>
+          <div className="ad-card">
+            <h2>Mileage (odometer) <span style={{ fontWeight: 400, fontSize: 13 }}>total on this job: {mileageTotal.toFixed(1)} mi</span></h2>
+            <p style={{ fontSize: 13, marginBottom: 12 }}>
+              Note the odometer when you leave and when you arrive for each leg — delivery and pickup.
+              Miles are tracked for tax-deductible business mileage and export from the <Link href="/admin/time">Time &amp; mileage report</Link>.
+            </p>
+            <form action={addMileage.bind(null, b.id)} style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "end" }}>
+              <label style={{ fontSize: 13 }}>Leg<br />
+                <select name="leg" defaultValue="delivery">
+                  {MILEAGE_LEGS.map((l) => <option key={l.key} value={l.key}>{l.label}</option>)}
+                </select>
+              </label>
+              <label style={{ fontSize: 13 }}>Odometer start<br /><input type="number" step="0.1" min="0" name="odometerStart" required style={{ width: 130 }} /></label>
+              <label style={{ fontSize: 13 }}>Odometer end<br /><input type="number" step="0.1" min="0" name="odometerEnd" required style={{ width: 130 }} /></label>
+              <label style={{ fontSize: 13 }}>Date<br /><input type="date" name="drivenOn" defaultValue={today} required /></label>
+              <input name="note" placeholder="Note (optional)" style={{ flex: "1 1 140px" }} />
+              <button className="ad-btn is-sm" type="submit">Add miles</button>
+            </form>
+            {mileageEntries.length === 0 ? <p style={{ fontSize: 13, marginTop: 12 }}>No mileage logged on this job yet.</p> : mileageEntries.map((m) => (
+              <details key={m.id} style={{ borderTop: "1px solid #E7E1D4", padding: "10px 0" }}>
+                <summary style={{ cursor: "pointer", fontSize: 14 }}>
+                  <strong>{legLabel(m.leg)}</strong> · {formatDate(m.drivenOn)} · {m.odometerStart.toLocaleString()} → {m.odometerEnd.toLocaleString()} · <strong>{m.miles.toFixed(1)} mi</strong>
+                  {m.note ? <span className="muted"> · {m.note}</span> : null}
+                </summary>
+                <form action={updateMileage.bind(null, b.id)} style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "end", marginTop: 10 }}>
+                  <input type="hidden" name="entryId" value={m.id} />
+                  <label style={{ fontSize: 13 }}>Leg<br />
+                    <select name="leg" defaultValue={m.leg}>
+                      {MILEAGE_LEGS.map((l) => <option key={l.key} value={l.key}>{l.label}</option>)}
+                    </select>
+                  </label>
+                  <label style={{ fontSize: 13 }}>Odometer start<br /><input type="number" step="0.1" min="0" name="odometerStart" defaultValue={m.odometerStart} required style={{ width: 130 }} /></label>
+                  <label style={{ fontSize: 13 }}>Odometer end<br /><input type="number" step="0.1" min="0" name="odometerEnd" defaultValue={m.odometerEnd} required style={{ width: 130 }} /></label>
+                  <label style={{ fontSize: 13 }}>Date<br /><input type="date" name="drivenOn" defaultValue={m.drivenOn} required /></label>
+                  <input name="note" placeholder="Note" defaultValue={m.note ?? ""} style={{ flex: "1 1 140px" }} />
+                  <button className="ad-btn is-sm" type="submit">Save</button>
+                </form>
+                <form action={deleteMileage.bind(null, b.id)} style={{ marginTop: 8 }}>
+                  <input type="hidden" name="entryId" value={m.id} />
+                  <button className="ad-btn is-danger is-sm" type="submit">Delete entry</button>
+                </form>
+              </details>
+            ))}
+          </div>
+        </>
+      )}
 
       {tab === "activity" && (
         <>

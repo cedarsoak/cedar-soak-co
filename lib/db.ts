@@ -202,6 +202,36 @@ const SCHEMA: string[] = [
   )`,
   `INSERT INTO admin_state (key, value) VALUES ('bookings_last_viewed_at', now())
    ON CONFLICT (key) DO NOTHING`,
+  // Clock in/out per booking: Nick's live time (prep, drive, setup, teardown).
+  // ended_at NULL = currently clocked in; one running entry per booking.
+  `CREATE TABLE IF NOT EXISTS booking_time_entries (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    booking_id uuid NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    activity text NOT NULL DEFAULT 'other',
+    started_at timestamptz NOT NULL DEFAULT now(),
+    ended_at timestamptz,
+    note text,
+    actor text NOT NULL DEFAULT 'Nick',
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS booking_time_entries_booking_idx ON booking_time_entries (booking_id, started_at DESC)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS booking_time_entries_one_running
+     ON booking_time_entries (booking_id) WHERE ended_at IS NULL`,
+  // Odometer mileage per leg (delivery/pickup) for tax-deductible tracking.
+  `CREATE TABLE IF NOT EXISTS booking_mileage_entries (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    booking_id uuid NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    leg text NOT NULL DEFAULT 'delivery',
+    odometer_start numeric NOT NULL,
+    odometer_end numeric NOT NULL,
+    driven_on date NOT NULL DEFAULT CURRENT_DATE,
+    note text,
+    actor text NOT NULL DEFAULT 'Nick',
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS booking_mileage_entries_booking_idx ON booking_mileage_entries (booking_id, driven_on DESC)`,
 ];
 
 async function ensureSchema(): Promise<void> {
