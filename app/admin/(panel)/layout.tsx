@@ -2,20 +2,28 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
 import { logout } from "../auth-actions";
 import { isDatabaseConfigured, query } from "@/lib/db";
-import SurveysNavLink from "./surveys-nav-link";
+import { NavBadgeLink } from "./surveys-nav-link";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
   let unreadSurveys = 0;
+  let unreadBookings = 0;
   if (isDatabaseConfigured()) {
     try {
       const rows = await query(
-        `SELECT count(*)::int AS unread FROM booking_surveys WHERE viewed_at IS NULL`
+        `SELECT
+           (SELECT count(*)::int FROM booking_surveys WHERE viewed_at IS NULL) AS surveys,
+           (SELECT count(*)::int FROM bookings b
+             WHERE b.status <> 'test'
+               AND GREATEST(b.created_at, b.updated_at) >
+                   COALESCE((SELECT value FROM admin_state WHERE key = 'bookings_last_viewed_at'), now())
+           ) AS bookings`
       );
-      unreadSurveys = rows[0]?.unread ?? 0;
-    } catch { unreadSurveys = 0; }
+      unreadSurveys = rows[0]?.surveys ?? 0;
+      unreadBookings = rows[0]?.bookings ?? 0;
+    } catch { unreadSurveys = 0; unreadBookings = 0; }
   }
   return (
     <div className="ad">
@@ -25,10 +33,10 @@ export default async function AdminPanelLayout({ children }: { children: React.R
             Cedar Soak<span>Admin</span>
           </Link>
           <nav className="ad-nav">
-            <Link href="/admin">Bookings</Link>
+            <NavBadgeLink href="/admin" label="Bookings" field="bookings" initialUnread={unreadBookings} exact />
             <Link href="/admin/bookings/new">+ New booking</Link>
             <Link href="/admin/availability">Block dates</Link>
-            <SurveysNavLink initialUnread={unreadSurveys} />
+            <NavBadgeLink href="/admin/surveys" label="Surveys" field="surveys" initialUnread={unreadSurveys} />
             <a href="/" target="_blank" rel="noreferrer">
               View site ↗
             </a>

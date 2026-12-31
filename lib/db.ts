@@ -193,6 +193,14 @@ const SCHEMA: string[] = [
     viewed_at timestamptz
   )`,
   `ALTER TABLE booking_surveys ADD COLUMN IF NOT EXISTS viewed_at timestamptz`,
+  // Admin nav badges: when Bookings was last viewed (seeded to now so only
+  // changes after this ships light the badge, not the whole history).
+  `CREATE TABLE IF NOT EXISTS admin_state (
+    key text PRIMARY KEY,
+    value timestamptz NOT NULL DEFAULT now()
+  )`,
+  `INSERT INTO admin_state (key, value) VALUES ('bookings_last_viewed_at', now())
+   ON CONFLICT (key) DO NOTHING`,
 ];
 
 async function ensureSchema(): Promise<void> {

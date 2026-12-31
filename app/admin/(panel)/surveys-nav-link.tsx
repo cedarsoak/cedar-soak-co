@@ -3,35 +3,50 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-export default function SurveysNavLink({ initialUnread }: { initialUnread: number }) {
+// Admin nav link with an unread-count badge. The badge is an inline pill
+// inside the link (never absolutely positioned), so the horizontally
+// scrolling mobile nav cannot clip it. It stays visible on arrival at its
+// own page (the visit clears the count server-side); the next navigation
+// or poll after leaving shows the cleared state.
+export function NavBadgeLink({
+  href,
+  label,
+  field,
+  initialUnread,
+  exact = false,
+}: {
+  href: string;
+  label: string;
+  field: "bookings" | "surveys";
+  initialUnread: number;
+  exact?: boolean;
+}) {
   const pathname = usePathname();
   const [unread, setUnread] = useState(initialUnread);
-  const onSurveys = pathname?.startsWith("/admin/surveys");
+  const onPage = exact ? pathname === href : pathname?.startsWith(href);
+
+  useEffect(() => { setUnread(initialUnread); }, [initialUnread]);
 
   useEffect(() => {
-    if (onSurveys) { setUnread(0); return; }
     let live = true;
     const poll = async () => {
       try {
-        const res = await fetch("/api/admin/surveys/unread", { cache: "no-store" });
-        if (res.ok && live) setUnread((await res.json()).unread ?? 0);
+        const res = await fetch("/api/admin/badges", { cache: "no-store" });
+        if (res.ok && live) setUnread((await res.json())[field] ?? 0);
       } catch { /* keep last known count */ }
     };
-    poll();
-    const id = setInterval(poll, 60000);
+    // Off-page: check now. On-page: the visit just cleared the count, so
+    // keep the arrival badge visible until the first interval poll.
+    if (!onPage) poll();
+    const id = setInterval(poll, 30000);
     return () => { live = false; clearInterval(id); };
-  }, [onSurveys]);
+  }, [onPage, field]);
 
   return (
-    <Link href="/admin/surveys" style={{ position: "relative" }} aria-label={unread > 0 ? `Surveys, ${unread} new` : "Surveys"}>
-      Surveys
-      {unread > 0 && !onSurveys && (
-        <span aria-hidden="true" style={{
-          position: "absolute", top: 2, right: -2, minWidth: 18, height: 18,
-          padding: "0 5px", borderRadius: 100, background: "#C0392B", color: "#fff",
-          fontSize: 11, fontWeight: 700, lineHeight: "18px", textAlign: "center",
-          boxSizing: "border-box",
-        }}>{unread > 99 ? "99+" : unread}</span>
+    <Link href={href} aria-label={unread > 0 ? `${label}, ${unread} new` : label}>
+      {label}
+      {unread > 0 && (
+        <span className="ad-nav-badge" aria-hidden="true">{unread > 99 ? "99+" : unread}</span>
       )}
     </Link>
   );
