@@ -27,7 +27,7 @@ function renderCustomerEmail(opts: {
         `<tr><td style="padding:7px 0;color:#5B5147;font-size:13px;vertical-align:top;width:42%;">${esc(k)}</td><td style="padding:7px 0;color:#1E1712;font-size:14px;font-weight:500;">${esc(v)}</td></tr>`
     )
     .join("");
-  const p = (t: string) => `<p style="margin:0 0 14px;color:#1E1712;font-size:15px;line-height:1.55;">${esc(t)}</p>`;
+  const p = (t: string) => `<p style="margin:0 0 14px;color:#1E1712;font-size:15px;line-height:1.55;white-space:pre-line;">${esc(t)}</p>`;
   const cta = opts.cta
     ? `<p style="margin:22px 0;"><a href="${esc(opts.cta.url)}" style="display:inline-block;background:#C97C3D;color:#221812;text-decoration:none;font-weight:600;padding:13px 26px;border-radius:100px;font-size:15px;">${esc(opts.cta.label)}</a></p>`
     : "";
@@ -35,7 +35,7 @@ function renderCustomerEmail(opts: {
   <div style="font-family:'Work Sans', Arial, sans-serif; background:#EFEBE1; padding:32px 16px;">
     <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e4dfd1;">
       <div style="background:#221812;padding:22px 26px;">
-        <span style="color:#F5F1E8;font-size:19px;font-weight:600;font-family:Georgia,serif;">Cedar Soak Co.</span>
+        <img src="https://cedarsoak.co/icon.png" alt="" width="34" height="34" style="display:inline-block;vertical-align:middle;margin-right:10px;" /><span style="color:#F5F1E8;font-size:19px;font-weight:600;font-family:Georgia,serif;vertical-align:middle;">Cedar Soak Co.</span>
       </div>
       <div style="padding:28px 26px;">
         <h2 style="margin:0 0 16px;color:#1E1712;font-size:21px;font-family:Georgia,serif;">${esc(opts.title)}</h2>
