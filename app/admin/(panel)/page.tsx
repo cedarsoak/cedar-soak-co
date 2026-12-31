@@ -65,6 +65,14 @@ export default async function AdminDashboard({
     );
   }
 
+  // Visiting Bookings clears the nav badge (new/changed since last visit).
+  try {
+    await query(
+      `INSERT INTO admin_state (key, value) VALUES ('bookings_last_viewed_at', now())
+       ON CONFLICT (key) DO UPDATE SET value = now()`
+    );
+  } catch { /* badge is best-effort */ }
+
   const tab = (TABS.find((t) => t.key === sp.tab)?.key ?? "upcoming") as BookingFilter;
   const q = sp.q ?? "";
   const month = sp.month && /^\d{4}-\d{2}$/.test(sp.month) ? `${sp.month}-01` : monthStart(today);
