@@ -16,7 +16,7 @@ function Stars({ value, onChange, label }: { value: number; onChange: (n: number
   return (
     <div role="radiogroup" aria-label={label} style={{ display: "flex", gap: 4 }}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <button key={n} type="button" aria-label={`${n} star${n > 1 ? "s" : ""}`} onClick={() => onChange(n)}
+        <button key={n} type="button" aria-label={`${n} star${n > 1 ? "s" : ""}`} aria-pressed={value===n} onClick={() => onChange(n)}
           style={{ fontSize: 34, lineHeight: 1, background: "none", border: "none", cursor: "pointer", padding: 2, color: n <= value ? "#C97C3D" : "#D8D0BE" }}>
           ★
         </button>
@@ -54,7 +54,7 @@ export default function SurveyPage() {
       <div style={{ background: "#221812", padding: "18px 26px", textAlign: "center" }}><img src="/logo-white.png" alt="Cedar Soak Co." width={170} style={{ display: "block", height: "auto", margin: "0 auto" }} /></div>
       <div style={body}>
         <h1 style={{ fontFamily: "Georgia,serif", fontSize: 24, textAlign: "center" }}>Thank you.</h1>
-        <p>Your feedback goes straight to Nick &amp; Sarah. We read every word.</p>
+        <p>Overall: {scores.overall ?? "–"} / 5 · Service {scores.service ?? "–"} · Value {scores.value ?? "–"} · Cleanliness {scores.cleanliness ?? "–"} · Delivery {scores.delivery ?? "–"} · Communication {scores.communication ?? "–"} · As described {scores.accuracy ?? "–"}</p><p>Your feedback goes straight to Nick &amp; Sarah. We read every word.</p>
         {GOOGLE_REVIEW_URL && <p>Enjoyed it? A Google review helps a small local business more than you know: <a href={GOOGLE_REVIEW_URL} style={{ color: "#C97C3D", fontWeight: 600 }}>Leave a Google review</a></p>}
         <p>— Nick &amp; Sarah, Cedar Soak Co.</p>
       </div></div></div>
