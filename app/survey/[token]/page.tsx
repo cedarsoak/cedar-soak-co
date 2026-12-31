@@ -25,6 +25,18 @@ function Stars({ value, onChange, label }: { value: number; onChange: (n: number
   );
 }
 
+function StaticStars({ value, label }: { value?: number; label: string }) {
+  const n = value ?? 0;
+  return (
+    <span role="img" aria-label={`${label}: ${n} of 5 stars`} style={{ fontSize: 22, lineHeight: 1, letterSpacing: 2, whiteSpace: "nowrap" }}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <span key={i} style={{ color: i <= n ? "#C97C3D" : "#D8D0BE" }}>★</span>
+      ))}
+      <span style={{ fontSize: 13, color: "#5B5147", marginLeft: 6, letterSpacing: 0 }}>{n ? `${n}/5` : "—"}</span>
+    </span>
+  );
+}
+
 export default function SurveyPage() {
   const { token } = useParams<{ token: string }>();
   const [scores, setScores] = useState<Record<string, number>>({});
@@ -54,7 +66,15 @@ export default function SurveyPage() {
       <div style={{ background: "#221812", padding: "18px 26px", textAlign: "center" }}><img src="/logo-white.png" alt="Cedar Soak Co." width={170} style={{ display: "block", height: "auto", margin: "0 auto" }} /></div>
       <div style={body}>
         <h1 style={{ fontFamily: "Georgia,serif", fontSize: 24, textAlign: "center" }}>Thank you.</h1>
-        <p>Overall: {scores.overall ?? "–"} / 5 · Service {scores.service ?? "–"} · Value {scores.value ?? "–"} · Cleanliness {scores.cleanliness ?? "–"} · Delivery {scores.delivery ?? "–"} · Communication {scores.communication ?? "–"} · As described {scores.accuracy ?? "–"}</p><p>Your feedback goes straight to Nick &amp; Sarah. We read every word.</p>
+        <div style={{ margin: "18px 0" }}>
+          {[["overall", "Overall"], ...CATS.map(([k, label]) => [k, label] as [string, string])].map(([k, label]) => (
+            <div key={k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "9px 0", borderBottom: "1px solid #EFE9DB" }}>
+              <span style={{ fontWeight: k === "overall" ? 700 : 500 }}>{label}</span>
+              <StaticStars label={label} value={scores[k]} />
+            </div>
+          ))}
+        </div>
+        <p>Your feedback goes straight to Nick &amp; Sarah. We read every word.</p>
         {GOOGLE_REVIEW_URL && <p>Enjoyed it? A Google review helps a small local business more than you know: <a href={GOOGLE_REVIEW_URL} style={{ color: "#C97C3D", fontWeight: 600 }}>Leave a Google review</a></p>}
         <p>— Nick &amp; Sarah, Cedar Soak Co.</p>
       </div></div></div>

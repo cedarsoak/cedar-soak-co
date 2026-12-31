@@ -41,6 +41,12 @@ export default async function SurveysPage({ searchParams }: { searchParams: Prom
     );
   } catch { rows = []; }
   const sel = id ? rows.find((r) => String(r.id) === id) : null;
+  // Visiting Surveys clears the nav badge. Rows that were unread on arrival
+  // keep a NEW tag for this view so Nick can spot what just came in.
+  const newIds = new Set(rows.filter((r) => !r.viewed_at).map((r) => String(r.id)));
+  if (newIds.size) {
+    try { await query(`UPDATE booking_surveys SET viewed_at = now() WHERE viewed_at IS NULL`); } catch {}
+  }
 
   if (sel) {
     const o = overview(sel); const f = fmt(sel.created_at);
@@ -75,7 +81,7 @@ export default async function SurveysPage({ searchParams }: { searchParams: Prom
         {rows.length === 0 ? <p>No surveys submitted yet. Responses land here the night of pickup.</p> :
           rows.map((r) => { const o = overview(r); const f = fmt(r.created_at); return (
             <Link key={r.id} href={`/admin/surveys?id=${r.id}`} style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "12px 0", borderBottom: "1px solid #EFE9DB", textDecoration: "none" }}>
-              <span><strong>{r.first_name} {r.last_name}</strong> · {r.ref}<br /><small>{f.date} · {f.time} ET</small></span>
+              <span><strong>{r.first_name} {r.last_name}</strong> · {r.ref}{newIds.has(String(r.id)) && <span style={{ marginLeft: 8, background: "#C0392B", color: "#fff", fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 100, verticalAlign: "middle" }}>NEW</span>}<br /><small>{f.date} · {f.time} ET</small></span>
               <span style={{ textAlign: "right" }}><strong style={{ color: o.color }}>{o.label}</strong><br /><small>{stars(r.overall)} overall{r.recommend ? ` · ${r.recommend}` : ""}</small></span>
             </Link> ); })}
       </div>

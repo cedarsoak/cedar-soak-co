@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
     ON CONFLICT (booking_id) DO UPDATE SET overall=EXCLUDED.overall, service=EXCLUDED.service, value=EXCLUDED.value,
       cleanliness=EXCLUDED.cleanliness, delivery=EXCLUDED.delivery, communication=EXCLUDED.communication,
       accuracy=EXCLUDED.accuracy, recommend=EXCLUDED.recommend, improve=EXCLUDED.improve, highlight=EXCLUDED.highlight,
-      quote_permission=EXCLUDED.quote_permission, photo_permission=EXCLUDED.photo_permission, created_at=now()`;
+      quote_permission=EXCLUDED.quote_permission, photo_permission=EXCLUDED.photo_permission, created_at=now(), viewed_at=NULL`;
   const summary = `Survey received: overall ${star(s.overall) ?? "–"}★ service ${star(s.service) ?? "–"} value ${star(s.value) ?? "–"} cleanliness ${star(s.cleanliness) ?? "–"} delivery ${star(s.delivery) ?? "–"} comms ${star(s.communication) ?? "–"} accuracy ${star(s.accuracy) ?? "–"} · recommend: ${body.recommend || "–"}`;
   await logActivity(b.id, "system", summary, "Customer (survey)", [body.highlight && `Best: ${body.highlight}`, body.improve && `Improve: ${body.improve}`].filter(Boolean).join("\n") || null);
   try {
