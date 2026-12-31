@@ -55,6 +55,34 @@
     {
       "path": "/api/cron/pickup-reminders",
       "schedule": "0 20 * * *"
+    },
+    {
+      "path": "/api/cron/survey-emails",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/survey-emails",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/cron/survey-emails",
+      "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/cron/survey-emails",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/survey-emails",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/survey-emails",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron/survey-emails",
+      "schedule": "0 6 * * *"
     }
   ]
 }
