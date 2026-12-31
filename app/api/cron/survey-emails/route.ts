@@ -19,7 +19,9 @@ export async function GET(req: NextRequest) {
     const rows = await sql`SELECT * FROM bookings ORDER BY created_at DESC LIMIT 1`;
     if (!rows.length) return NextResponse.json({ test: true, sent: 0, note: "no bookings" });
     const b = mapBooking(rows[0]);
-    const token = rows[0].survey_token ?? "test-preview";
+    // Always the test-preview token: test responses land on the TEST-SURVEY
+    // booking, never on the real customer whose booking shapes the email.
+    const token = "test-preview";
     const ok = await sendSurveyEmail(b, `${siteUrl()}/survey/${token}`, "cedarsoak@gmail.com");
     return NextResponse.json({ test: true, sent: ok ? 1 : 0, to: "cedarsoak@gmail.com" });
   }

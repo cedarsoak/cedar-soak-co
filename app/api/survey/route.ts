@@ -9,9 +9,23 @@ const star = (v: unknown) => (typeof v === "number" && v >= 1 && v <= 5 ? Math.r
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   if (!body?.token) return NextResponse.json({ error: "missing token" }, { status: 400 });
-  const rows = await sql`SELECT * FROM bookings WHERE survey_token = ${String(body.token)} LIMIT 1`;
+  const token = String(body.token);
+  // "test-preview" is the link in test emails. It maps to a clearly-marked
+  // TEST booking (status 'test': never blocks dates, never triggers customer
+  // crons) so Nick can submit end-to-end and see it in Admin → Surveys
+  // without the response landing on a real customer.
+  const rows = token === "test-preview"
+    ? await sql`
+        INSERT INTO bookings (ref, status, source, start_date, end_date, nights,
+          first_name, last_name, email, nightly_rate_cents, survey_token)
+        VALUES ('TEST-SURVEY', 'test', 'test', '2026-01-01', '2026-01-02', 1,
+          'Test', 'Preview (not a customer)', 'cedarsoak@gmail.com', 0, 'test-preview')
+        ON CONFLICT (ref) DO UPDATE SET survey_token = 'test-preview'
+        RETURNING *`
+    : await sql`SELECT * FROM bookings WHERE survey_token = ${token} LIMIT 1`;
   if (!rows.length) return NextResponse.json({ error: "unknown survey link" }, { status: 404 });
   const b = rows[0];
+  const isTest = token === "test-preview";
   const s = body.scores ?? {};
   await sql`
     INSERT INTO booking_surveys (booking_id, overall, service, value, cleanliness, delivery, communication, accuracy, recommend, improve, highlight, quote_permission, photo_permission)
@@ -26,7 +40,7 @@ export async function POST(req: NextRequest) {
   try {
     await getResendClient().emails.send({
       from: FROM_EMAIL, to: CONTACT_TO_EMAIL, replyTo: b.email,
-      subject: `Survey ${star(s.overall) ?? "–"}★ — ${b.ref} ${b.first_name} ${b.last_name}`,
+      subject: `${isTest ? "TEST " : ""}Survey ${star(s.overall) ?? "–"}★ — ${b.ref} ${b.first_name} ${b.last_name}`,
       html: renderNotificationEmail("Pickup-night survey response", {
         Booking: b.ref, Name: `${b.first_name} ${b.last_name}`,
         Overall: `${star(s.overall) ?? "–"} / 5`, Service: `${star(s.service) ?? "–"} / 5`,
