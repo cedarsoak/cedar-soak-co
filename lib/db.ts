@@ -189,8 +189,10 @@ const SCHEMA: string[] = [
     communication int, accuracy int, recommend text,
     improve text, highlight text, quote_permission boolean NOT NULL DEFAULT false,
     photo_permission boolean NOT NULL DEFAULT false,
-    created_at timestamptz NOT NULL DEFAULT now()
+    created_at timestamptz NOT NULL DEFAULT now(),
+    viewed_at timestamptz
   )`,
+  `ALTER TABLE booking_surveys ADD COLUMN IF NOT EXISTS viewed_at timestamptz`,
 ];
 
 async function ensureSchema(): Promise<void> {
