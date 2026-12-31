@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { isDatabaseConfigured, query } from "@/lib/db";
+import { surveyAverage } from "@/lib/survey-score";
 
 export const dynamic = "force-dynamic";
 
@@ -13,13 +14,12 @@ function stars(v: unknown) {
   const n = typeof v === "number" ? v : null;
   return n ? "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n) + ` ${n}/5` : "—";
 }
+// Average across answered sections only (skips excluded).
+// Tiers: 0–3.0 Bad, 3.1–4.5 Good, 4.6–5.0 Great.
 function overview(r: any) {
-  const vals = SECTIONS.map(([k]) => r[k]).filter((v) => typeof v === "number");
-  const score = typeof r.overall === "number" ? r.overall : vals.length ? vals.reduce((a: number, b: number) => a + b, 0) / vals.length : null;
-  if (score === null) return { label: "No rating", color: "#666" };
-  if (score >= 4.5) return { label: "Great", color: "#2F6B2F" };
-  if (score >= 3) return { label: "Good", color: "#9A7B1E" };
-  return { label: "Poor", color: "#9B2C16" };
+  const { average, answered, tier } = surveyAverage(r);
+  const color = tier === "Great" ? "#2F6B2F" : tier === "Good" ? "#9A7B1E" : tier === "Bad" ? "#9B2C16" : "#666";
+  return { label: tier, color, average, answered };
 }
 function fmt(dt: unknown) {
   const d = new Date(String(dt));
@@ -55,12 +55,12 @@ export default async function SurveysPage({ searchParams }: { searchParams: Prom
         <Link href="/admin/surveys" className="ad-crumb">← All surveys</Link>
         <div className="ad-head"><div>
           <h1>{sel.first_name} {sel.last_name} — <span style={{ color: o.color }}>{o.label}</span></h1>
-          <p>Submitted {f.date} at {f.time} ET · Booking {sel.ref} · {sel.start_date} → {sel.end_date} · {sel.email}</p>
+          <p>Average {o.average !== null ? `${o.average.toFixed(1)}/5` : "—"} across {o.answered} answered section{o.answered === 1 ? "" : "s"} (skips excluded) · Submitted {f.date} at {f.time} ET · Booking {sel.ref} · {sel.start_date} → {sel.end_date} · {sel.email}</p>
         </div></div>
         <div className="ad-card"><h2>Section ratings</h2>
           {SECTIONS.map(([k, label]) => (
             <p key={k} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid #EFE9DB" }}>
-              <span>{label}</span><strong>{stars(sel[k])}</strong>
+              <span>{label}</span><strong>{typeof sel[k] === "number" ? stars(sel[k]) : "Skipped"}</strong>
             </p>
           ))}
           <p style={{ marginTop: 14 }}><strong>Book again / recommend:</strong> {sel.recommend || "—"}</p>
@@ -72,17 +72,17 @@ export default async function SurveysPage({ searchParams }: { searchParams: Prom
     );
   }
 
-  const counts = { Great: 0, Good: 0, Poor: 0 } as Record<string, number>;
+  const counts = { Great: 0, Good: 0, Bad: 0 } as Record<string, number>;
   rows.forEach((r) => { const l = overview(r).label; if (l in counts) counts[l]++; });
   return (
     <>
-      <div className="ad-head"><div><h1>Surveys</h1><p>{rows.length} submitted · {counts.Great} great · {counts.Good} good · {counts.Poor} poor</p></div></div>
+      <div className="ad-head"><div><h1>Surveys</h1><p>{rows.length} submitted · {counts.Great} great · {counts.Good} good · {counts.Bad} bad</p></div></div>
       <div className="ad-card">
         {rows.length === 0 ? <p>No surveys submitted yet. Responses land here the night of pickup.</p> :
           rows.map((r) => { const o = overview(r); const f = fmt(r.created_at); return (
             <Link key={r.id} href={`/admin/surveys?id=${r.id}`} style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "12px 0", borderBottom: "1px solid #EFE9DB", textDecoration: "none" }}>
               <span><strong>{r.first_name} {r.last_name}</strong> · {r.ref}{newIds.has(String(r.id)) && <span style={{ marginLeft: 8, background: "#C0392B", color: "#fff", fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 100, verticalAlign: "middle" }}>NEW</span>}<br /><small>{f.date} · {f.time} ET</small></span>
-              <span style={{ textAlign: "right" }}><strong style={{ color: o.color }}>{o.label}</strong><br /><small>{stars(r.overall)} overall{r.recommend ? ` · ${r.recommend}` : ""}</small></span>
+              <span style={{ textAlign: "right" }}><strong style={{ color: o.color }}>{o.label}</strong><br /><small>{o.average !== null ? `${o.average.toFixed(1)}/5 average · ${o.answered} answered` : "no ratings"}{r.recommend ? ` · ${r.recommend}` : ""}</small></span>
             </Link> ); })}
       </div>
     </>
