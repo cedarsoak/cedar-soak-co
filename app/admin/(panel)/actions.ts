@@ -182,6 +182,7 @@ export async function setBookingStatus(id: string, fd: FormData): Promise<void> 
     UPDATE bookings SET status = ${status},
       confirmed_at = CASE WHEN ${status} = 'confirmed' THEN COALESCE(confirmed_at, now()) ELSE confirmed_at END,
       cancelled_at = CASE WHEN ${status} = 'cancelled' THEN now() ELSE NULL END,
+      completed_at = CASE WHEN ${status} = 'completed' THEN COALESCE(completed_at, now()) ELSE NULL END,
       hold_expires_at = NULL, updated_at = now()
     WHERE id = ${id}`;
   if (status === "cancelled") {

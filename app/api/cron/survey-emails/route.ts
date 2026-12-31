@@ -8,9 +8,12 @@ import { localDateHour } from "@/lib/timezone";
 
 export const dynamic = "force-dynamic";
 
-// Sends the pickup-night survey at 8 PM customer-local time on pickup day
-// (end_date), deduped via booking_activity. Cron slots 00:00-06:00 UTC
-// cover 8 PM across US zones in both DST seasons (ET 00/01 UTC ... HI 06 UTC).
+// Sends the pickup-night survey at 8 PM customer-local time on the day the
+// booking is marked Completed (Nick marks it when he pulls away with the
+// trailer; completed_at is stamped then). If completion is marked after the
+// last evening slot, it catches up at 8 PM the next day. Deduped via
+// booking_activity. Cron slots 00:00-06:00 UTC cover 8 PM across US zones
+// in both DST seasons (ET 00/01 UTC ... HI 06 UTC).
 // ?test=1 sends one test to cedarsoak@gmail.com, no customer send.
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -28,8 +31,8 @@ export async function GET(req: NextRequest) {
   }
   const rows = await sql`
     SELECT b.* FROM bookings b
-    WHERE b.status = 'delivered'
-      AND b.end_date BETWEEN (CURRENT_DATE - INTERVAL '2 days')::date::text AND (CURRENT_DATE + INTERVAL '1 day')::date::text
+    WHERE b.status = 'completed'
+      AND COALESCE(b.completed_at, b.end_date::timestamp) >= now() - INTERVAL '3 days'
       AND NOT EXISTS (
         SELECT 1 FROM booking_activity a
         WHERE a.booking_id = b.id AND a.channel = 'email-out'
@@ -41,7 +44,12 @@ export async function GET(req: NextRequest) {
   for (const row of rows) {
     const b = mapBooking(row);
     const local = localDateHour(now, b.timezone);
-    if (local.date !== b.endDate || local.hour < 20) continue;
+    // Completion date in the customer's timezone; bookings completed before
+    // completed_at existed fall back to their pickup (end) date.
+    const completedLocalDate = row.completed_at
+      ? localDateHour(new Date(row.completed_at), b.timezone).date
+      : b.endDate;
+    if (local.date < completedLocalDate || local.hour < 20) continue;
     eligible += 1;
     let token = row.survey_token as string | null;
     if (!token) {
