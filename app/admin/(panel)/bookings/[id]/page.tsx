@@ -296,11 +296,19 @@ export default async function BookingDetail({
                 <form action={setBookingStatus.bind(null, b.id)}>
                   <input type="hidden" name="status" value="confirmed" />
                   <button className="ad-btn is-ghost" type="submit">
-                    {b.status === "cancelled" || b.status === "expired" ? "Reopen as confirmed" : "Mark confirmed"}
+                    {b.status === "cancelled" || b.status === "expired" ? "Reopen as confirmed" : b.status === "delivered" ? "Back to confirmed" : "Mark confirmed"}
                   </button>
                 </form>
               )}
               {b.status === "confirmed" && (
+                <form action={setBookingStatus.bind(null, b.id)}>
+                  <input type="hidden" name="status" value="delivered" />
+                  <button className="ad-btn is-ghost" type="submit">
+                    Mark delivered
+                  </button>
+                </form>
+              )}
+              {(b.status === "confirmed" || b.status === "delivered") && (
                 <form action={setBookingStatus.bind(null, b.id)}>
                   <input type="hidden" name="status" value="completed" />
                   <button className="ad-btn is-ghost" type="submit">
@@ -503,7 +511,7 @@ export default async function BookingDetail({
               </div>
             )}
 
-            <details className="ad-details" open={t.balanceDueCents > 0 && b.status === "confirmed" && t.pendingLinks.length === 0}>
+            <details className="ad-details" open={t.balanceDueCents > 0 && (b.status === "confirmed" || b.status === "delivered") && t.pendingLinks.length === 0}>
               <summary>Request a payment (Stripe link)</summary>
               {!stripeOn && <p className="ad-flash is-err">Add STRIPE_SECRET_KEY in Vercel to send card payment links.</p>}
               <form action={sendPaymentLink.bind(null, b.id)} className="ad-form">

@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   }
   const rows = await sql`
     SELECT b.* FROM bookings b
-    WHERE b.status = 'confirmed'
+    WHERE b.status = 'delivered'
       AND b.end_date BETWEEN (CURRENT_DATE - INTERVAL '1 day')::date::text AND (CURRENT_DATE + INTERVAL '2 days')::date::text
       AND NOT EXISTS (
         SELECT 1 FROM booking_activity a

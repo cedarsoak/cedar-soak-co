@@ -13,7 +13,7 @@ import { revokeCreditsFrom } from "./referrals";
 export type PortalResult = { ok: true; message: string } | { ok: false; message: string };
 
 export function canManage(b: Booking): boolean {
-  return b.status === "confirmed" && todayIso() < b.endDate;
+  return (b.status === "confirmed" || b.status === "delivered") && todayIso() < b.endDate;
 }
 
 export function canChangePackage(b: Booking): boolean {

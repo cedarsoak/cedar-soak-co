@@ -5,7 +5,7 @@ import { addDays, eachDay, occupiedRange, pickupDate } from "./dates";
 import { computePrice, PriceBreakdown } from "./pricing";
 import { timezoneForState } from "./timezone";
 
-export type BookingStatus = "pending" | "confirmed" | "completed" | "cancelled" | "expired";
+export type BookingStatus = "pending" | "confirmed" | "delivered" | "completed" | "cancelled" | "expired";
 export type DepositStatus = "unpaid" | "held" | "refunded" | "retained" | "applied";
 
 export interface Booking {
@@ -220,7 +220,7 @@ export function generateToken(): string {
 
 /** SQL condition for bookings that currently hold dates. $1 = email to ignore (their own hold). */
 const ACTIVE_BOOKING_SQL = `(
-  b.status IN ('confirmed', 'completed')
+  b.status IN ('confirmed', 'delivered', 'completed')
   OR (b.status = 'pending' AND b.hold_expires_at > now() AND lower(b.email) <> lower($1))
 )`;
 
@@ -273,7 +273,7 @@ export async function bonusNightEligible(email: string, excludeBookingId?: strin
   const rows = await sql`
     SELECT 1 FROM bookings
     WHERE lower(email) = lower(${email}) AND bonus_night = true
-      AND status IN ('confirmed', 'completed')
+      AND status IN ('confirmed', 'delivered', 'completed')
       AND id::text <> ${excludeBookingId ?? ""}
     LIMIT 1`;
   return rows.length === 0;
@@ -481,7 +481,7 @@ export async function getBookingByRef(ref: string): Promise<Booking | null> {
 export async function listBookingsForEmail(email: string): Promise<Booking[]> {
   const rows = await sql`
     SELECT * FROM bookings
-    WHERE lower(email) = lower(${email}) AND status IN ('confirmed', 'completed', 'cancelled')
+    WHERE lower(email) = lower(${email}) AND status IN ('confirmed', 'delivered', 'completed', 'cancelled')
     ORDER BY start_date DESC`;
   return rows.map(mapBooking);
 }
@@ -490,7 +490,7 @@ export async function listBookingsForEmail(email: string): Promise<Booking[]> {
 export async function listReferralsFor(refs: string[]): Promise<Booking[]> {
   if (refs.length === 0) return [];
   const rows = await query(
-    `SELECT * FROM bookings WHERE referred_by = ANY($1::text[]) AND status IN ('confirmed', 'completed') ORDER BY created_at DESC`,
+    `SELECT * FROM bookings WHERE referred_by = ANY($1::text[]) AND status IN ('confirmed', 'delivered', 'completed') ORDER BY created_at DESC`,
     [`{${refs.filter((r) => /^CS-[A-Z0-9]{5}$/.test(r)).join(",")}}`]
   );
   return rows.map(mapBooking);
@@ -571,12 +571,12 @@ export async function listBookingsInRange(from: string, to: string): Promise<Boo
   const rows = await sql`
     SELECT * FROM bookings
     WHERE start_date <= ${to} AND end_date >= ${from}
-      AND (status IN ('confirmed', 'completed') OR (status = 'pending' AND hold_expires_at > now()))
+      AND (status IN ('confirmed', 'delivered', 'completed') OR (status = 'pending' AND hold_expires_at > now()))
     ORDER BY start_date`;
   return rows.map(mapBooking);
 }
 
-export type BookingFilter = "upcoming" | "attention" | "pending" | "past" | "cancelled" | "all";
+export type BookingFilter = "upcoming" | "delivered" | "attention" | "pending" | "past" | "cancelled" | "all";
 
 export async function listBookings(filter: BookingFilter, search?: string, today?: string): Promise<Booking[]> {
   const t = today ?? new Date().toISOString().slice(0, 10);
@@ -590,8 +590,13 @@ export async function listBookings(filter: BookingFilter, search?: string, today
   };
   switch (filter) {
     case "upcoming":
-    case "attention":
       where.push(`status = 'confirmed' AND end_date >= ${p(t)}`);
+      break;
+    case "delivered":
+      where.push(`status = 'delivered'`);
+      break;
+    case "attention":
+      where.push(`status IN ('confirmed', 'delivered') AND end_date >= ${p(t)}`);
       break;
     case "pending":
       where.push(`status = 'pending'`);
@@ -611,7 +616,7 @@ export async function listBookings(filter: BookingFilter, search?: string, today
       `(lower(first_name || ' ' || last_name) LIKE ${l} OR lower(email) LIKE ${l} OR lower(ref) LIKE ${l} OR lower(city) LIKE ${l} OR phone LIKE ${l} OR lower(address) LIKE ${l} OR lower(coalesce(promo_code, '')) LIKE ${l})`
     );
   }
-  const order = filter === "upcoming" || filter === "attention" ? "start_date ASC" : "start_date DESC";
+  const order = filter === "upcoming" || filter === "delivered" || filter === "attention" ? "start_date ASC" : "start_date DESC";
   const rows = await query(
     `SELECT * FROM bookings ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY ${order} LIMIT 500`,
     params

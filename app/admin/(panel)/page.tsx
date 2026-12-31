@@ -20,6 +20,7 @@ export const dynamic = "force-dynamic";
 
 const TABS: { key: BookingFilter; label: string }[] = [
   { key: "upcoming", label: "Upcoming" },
+  { key: "delivered", label: "Delivered — waiting pickup" },
   { key: "attention", label: "Needs attention" },
   { key: "pending", label: "Awaiting payment" },
   { key: "past", label: "Past" },
@@ -82,11 +83,12 @@ export default async function AdminDashboard({
   const gridStart = addDays(month, -firstDow);
   const gridEnd = addDays(gridStart, 41);
 
-  const [bookings, calBookings, blocked, allActive, yearRows] = await Promise.all([
+  const [bookings, calBookings, blocked, upcomingActive, deliveredActive, yearRows] = await Promise.all([
     listBookings(tab, q, today),
     listBookingsInRange(gridStart, gridEnd),
     listBlocked(gridStart),
     listBookings("upcoming", "", today),
+    listBookings("delivered", "", today),
     query(
       // Deposits and deposit refunds are money held for the client, not income.
       // A deposit kept for damage or applied to the rental (retained / applied) counts as income.
@@ -106,6 +108,7 @@ export default async function AdminDashboard({
      WHERE p.status = 'paid' AND b.deposit_status = 'held' AND (p.kind = 'deposit' OR (p.kind = 'refund' AND p.refund_of IN (SELECT id FROM payments WHERE kind = 'deposit')))`
   );
 
+  const allActive = [...upcomingActive, ...deliveredActive];
   const ids = [...new Set([...bookings, ...allActive].map((b) => b.id))];
   const payments = await getPaymentsForBookings(ids);
   const totalsFor = (b: Booking) => computeTotals(b, payments.get(b.id) ?? []);
@@ -114,7 +117,8 @@ export default async function AdminDashboard({
   if (tab === "attention") rows = bookings.filter((b) => needsAttention(b, totalsFor(b), today).length > 0);
 
   const outstanding = allActive.reduce((sum, b) => sum + Math.max(0, totalsFor(b).balanceDueCents), 0);
-  const next = allActive.find((b) => b.startDate >= today);
+  const next = upcomingActive.find((b) => b.startDate >= today);
+  const nextPickup = [...deliveredActive].sort((a, b) => a.endDate.localeCompare(b.endDate))[0];
   const attentionCount = allActive.filter((b) => needsAttention(b, totalsFor(b), today).length > 0).length;
 
   const feedToken = calendarFeedToken();
@@ -128,8 +132,13 @@ export default async function AdminDashboard({
       <div className="ad-kpis">
         <div className="ad-kpi">
           <span>Upcoming rentals</span>
-          <strong>{allActive.length}</strong>
+          <strong>{upcomingActive.length}</strong>
           <small>{attentionCount ? `${attentionCount} need attention` : "All set"}</small>
+        </div>
+        <div className="ad-kpi">
+          <span>Delivered — waiting pickup</span>
+          <strong>{deliveredActive.length}</strong>
+          <small>{nextPickup ? `Next pickup ${formatShort(nextPickup.endDate)} · ${nextPickup.firstName} ${nextPickup.lastName}` : "None out right now"}</small>
         </div>
         <div className="ad-kpi">
           <span>Next delivery</span>
@@ -139,7 +148,7 @@ export default async function AdminDashboard({
         <div className="ad-kpi">
           <span>Balances owed</span>
           <strong>{dollars(outstanding)}</strong>
-          <small>upcoming rentals</small>
+          <small>upcoming + delivered rentals</small>
         </div>
         <div className="ad-kpi">
           <span>Deposits held</span>
@@ -183,7 +192,7 @@ export default async function AdminDashboard({
                     <Link
                       key={b.id}
                       href={`/admin/bookings/${b.id}`}
-                      className={`ad-ev${first ? " is-first" : ""}${last ? " is-last" : ""}${b.status === "pending" ? " is-pending" : ""}`}
+                      className={`ad-ev${first ? " is-first" : ""}${last ? " is-last" : ""}${b.status === "pending" ? " is-pending" : ""}${b.status === "delivered" ? " is-delivered" : ""}`}
                       title={`${b.firstName} ${b.lastName} · ${formatDate(b.startDate)} → ${formatDate(b.endDate)}`}
                     >
                       {first || weekStart ? `${first ? "▸ " : ""}${b.firstName} ${b.lastName.charAt(0)}.` : last ? "pickup" : " "}
@@ -264,7 +273,7 @@ export default async function AdminDashboard({
                       </td>
                       <td>
                         <StatusBadge status={b.status} />
-                        {b.status === "confirmed" && issues.length > 0 && (
+                        {(b.status === "confirmed" || b.status === "delivered") && issues.length > 0 && (
                           <div className="muted" style={{ marginTop: 4, color: "#8A4B12" }}>
                             {issues.join(" · ")}
                           </div>

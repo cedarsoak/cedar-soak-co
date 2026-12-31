@@ -30,7 +30,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
 
   const today = todayIso();
   const bookings = (await listBookingsInRange(addDays(today, -60), addDays(today, 400))).filter(
-    (b) => b.status === "confirmed" || b.status === "completed"
+    (b) => b.status === "confirmed" || b.status === "delivered" || b.status === "completed"
   );
   const payments = await getPaymentsForBookings(bookings.map((b) => b.id));
   const base = siteUrl(new URL(request.url).origin);

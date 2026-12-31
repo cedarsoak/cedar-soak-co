@@ -119,7 +119,7 @@ export async function updateBooking(id: string, fd: FormData): Promise<void> {
   if (problem) backErr(id, problem, "edit");
 
   const datesChanged = b.startDate !== current.startDate || b.nights !== current.nights;
-  if (datesChanged && !b.force && ["confirmed", "pending"].includes(current.status)) {
+  if (datesChanged && !b.force && ["confirmed", "delivered", "pending"].includes(current.status)) {
     const ok = await isRangeAvailable(b.startDate, b.nights, { excludeBookingId: id, ignoreHoldsForEmail: "" });
     if (!ok) backErr(id, "The new dates overlap another booking or blocked dates. Check “Book anyway” to override.", "edit");
   }
@@ -171,7 +171,7 @@ export async function updateBooking(id: string, fd: FormData): Promise<void> {
 export async function setBookingStatus(id: string, fd: FormData): Promise<void> {
   await requireAdmin();
   const status = s(fd, "status");
-  if (!["confirmed", "completed", "cancelled", "pending"].includes(status)) backErr(id, "Unknown status.");
+  if (!["confirmed", "delivered", "completed", "cancelled", "pending"].includes(status)) backErr(id, "Unknown status.");
   const current = await getBooking(id);
   if (!current) redirect("/admin");
   if (status === "confirmed" && (current.status === "cancelled" || current.status === "expired")) {
@@ -188,7 +188,7 @@ export async function setBookingStatus(id: string, fd: FormData): Promise<void> 
     const { revokeCreditsFrom } = await import("@/lib/referrals");
     await revokeCreditsFrom(id).catch((err) => console.error("revoke referral credit failed", err));
   }
-  const label = { confirmed: "confirmed", completed: "marked completed", cancelled: "cancelled", pending: "set to pending" }[status];
+  const label = { confirmed: "confirmed", delivered: "marked delivered — waiting pickup", completed: "marked completed", cancelled: "cancelled", pending: "set to pending" }[status];
   back(id, `Booking ${label}.${status === "cancelled" ? " If the deposit should go back, use Refund in Payments." : ""}`);
 }
 
