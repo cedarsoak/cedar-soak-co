@@ -3,6 +3,7 @@ import { query, sql } from "./db";
 import { BOOKING } from "./booking-config";
 import { addDays, eachDay, occupiedRange, pickupDate } from "./dates";
 import { computePrice, PriceBreakdown } from "./pricing";
+import { timezoneForState } from "./timezone";
 
 export type BookingStatus = "pending" | "confirmed" | "completed" | "cancelled" | "expired";
 export type DepositStatus = "unpaid" | "held" | "refunded" | "retained" | "applied";
@@ -23,6 +24,7 @@ export interface Booking {
   city: string;
   state: string;
   zip: string;
+  timezone: string;
   occasion: string | null;
   heat: string | null;
   package: string;
@@ -115,6 +117,7 @@ export function mapBooking(r: any): Booking {
     city: r.city,
     state: r.state,
     zip: r.zip,
+    timezone: r.timezone ?? timezoneForState(r.state),
     occasion: r.occasion,
     heat: r.heat,
     package: r.package,
@@ -387,6 +390,7 @@ export async function createBooking(input: NewBookingInput): Promise<Booking> {
       input.creditCents ?? 0, // $44
       input.creditNote ?? null, // $45
       input.holidayCents ?? 0, // $46
+      timezoneForState(input.state), // $47
     ];
     try {
       const rows = await query(
@@ -396,7 +400,7 @@ export async function createBooking(input: NewBookingInput): Promise<Booking> {
            nightly_rate_cents, bonus_night, package_cents, delivery_miles, delivery_miles_estimated,
            delivery_override_cents, discount_cents, discount_note, extras_cents, extras_note,
            deposit_cents, waiver_signed_at, waiver_name, hold_expires_at, waiver_token, confirmed_at,
-           referral, promo_code, referred_by, credit_cents, credit_note, holiday_cents
+           referral, promo_code, referred_by, credit_cents, credit_note, holiday_cents, timezone
          )
          SELECT $2::text, $3::text, $4::text, $5::text, $6::text, $7::int, $8::text, $9::text, $10::text, $11::text,
                 $12::text, $13::text, $14::text, $15::text, $16::text, $17::text, $18::text, $19::int, $20::text, $21::text,
@@ -404,7 +408,7 @@ export async function createBooking(input: NewBookingInput): Promise<Booking> {
                 $27::int, $28::int, $29::text, $30::int, $31::text,
                 $32::int, $33::timestamptz, $34::text,
                 CASE WHEN $35::int IS NULL THEN NULL ELSE now() + make_interval(mins => $35::int) END,
-                $39::text, $40::timestamptz, $41::text, $42::text, $43::text, $44::int, $45::text, $46::int
+                $39::text, $40::timestamptz, $41::text, $42::text, $43::text, $44::int, $45::text, $46::int, $47::text
          WHERE $36::boolean
             OR (
               NOT EXISTS (

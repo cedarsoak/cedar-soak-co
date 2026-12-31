@@ -170,6 +170,18 @@ const SCHEMA: string[] = [
   `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS stripe_customer_id text`,
   `ALTER TABLE payments ADD COLUMN IF NOT EXISTS stripe_invoice_id text UNIQUE`,
   `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS survey_token text UNIQUE`,
+  `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS timezone text NOT NULL DEFAULT 'America/New_York'`,
+  // Backfill stored timezone from delivery state for pre-existing bookings
+  `UPDATE bookings SET timezone='America/Chicago' WHERE timezone='America/New_York' AND state IN ('AL','AR','IA','IL','KS','LA','MN','MO','MS','NE','ND','OK','SD','TN','TX','WI')`,
+  `UPDATE bookings SET timezone='America/Denver' WHERE timezone='America/New_York' AND state IN ('CO','MT','NM','UT','WY')`,
+  `UPDATE bookings SET timezone='America/Los_Angeles' WHERE timezone='America/New_York' AND state IN ('CA','NV','OR','WA')`,
+  `UPDATE bookings SET timezone='America/Phoenix' WHERE timezone='America/New_York' AND state='AZ'`,
+  `UPDATE bookings SET timezone='America/Anchorage' WHERE timezone='America/New_York' AND state='AK'`,
+  `UPDATE bookings SET timezone='Pacific/Honolulu' WHERE timezone='America/New_York' AND state='HI'`,
+  `UPDATE bookings SET timezone='America/Indiana/Indianapolis' WHERE timezone='America/New_York' AND state='IN'`,
+  `UPDATE bookings SET timezone='America/Kentucky/Louisville' WHERE timezone='America/New_York' AND state='KY'`,
+  `UPDATE bookings SET timezone='America/Detroit' WHERE timezone='America/New_York' AND state='MI'`,
+  `UPDATE bookings SET timezone='America/Boise' WHERE timezone='America/New_York' AND state='ID'`,
   `CREATE TABLE IF NOT EXISTS booking_surveys (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     booking_id uuid NOT NULL UNIQUE REFERENCES bookings(id) ON DELETE CASCADE,
