@@ -127,7 +127,6 @@ export default async function AdminDashboard({
   return (
     <>
       <Flash msg={sp.msg} err={sp.err} />
-      <SetupCard compact />
 
       <div className="ad-kpis">
         <div className="ad-kpi">
