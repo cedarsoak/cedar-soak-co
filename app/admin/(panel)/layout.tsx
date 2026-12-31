@@ -17,6 +17,7 @@ export default async function AdminPanelLayout({ children }: { children: React.R
             <Link href="/admin">Bookings</Link>
             <Link href="/admin/bookings/new">+ New booking</Link>
             <Link href="/admin/availability">Block dates</Link>
+            <Link href="/admin/surveys">Surveys</Link>
             <a href="/" target="_blank" rel="noreferrer">
               View site ↗
             </a>
