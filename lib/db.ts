@@ -169,6 +169,16 @@ const SCHEMA: string[] = [
   )`,
   `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS stripe_customer_id text`,
   `ALTER TABLE payments ADD COLUMN IF NOT EXISTS stripe_invoice_id text UNIQUE`,
+  `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS survey_token text UNIQUE`,
+  `CREATE TABLE IF NOT EXISTS booking_surveys (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    booking_id uuid NOT NULL UNIQUE REFERENCES bookings(id) ON DELETE CASCADE,
+    overall int, service int, value int, cleanliness int, delivery int,
+    communication int, accuracy int, recommend text,
+    improve text, highlight text, quote_permission boolean NOT NULL DEFAULT false,
+    photo_permission boolean NOT NULL DEFAULT false,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
 ];
 
 async function ensureSchema(): Promise<void> {

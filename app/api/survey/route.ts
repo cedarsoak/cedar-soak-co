@@ -1,0 +1,42 @@
+import { NextRequest, NextResponse } from "next/server";
+import { sql } from "@/lib/db";
+import { logActivity } from "@/lib/activity";
+import { CONTACT_TO_EMAIL, getResendClient, FROM_EMAIL, renderNotificationEmail } from "@/lib/resend";
+
+export const dynamic = "force-dynamic";
+const star = (v: unknown) => (typeof v === "number" && v >= 1 && v <= 5 ? Math.round(v) : null);
+
+export async function POST(req: NextRequest) {
+  const body = await req.json().catch(() => null);
+  if (!body?.token) return NextResponse.json({ error: "missing token" }, { status: 400 });
+  const rows = await sql`SELECT * FROM bookings WHERE survey_token = ${String(body.token)} LIMIT 1`;
+  if (!rows.length) return NextResponse.json({ error: "unknown survey link" }, { status: 404 });
+  const b = rows[0];
+  const s = body.scores ?? {};
+  await sql`
+    INSERT INTO booking_surveys (booking_id, overall, service, value, cleanliness, delivery, communication, accuracy, recommend, improve, highlight, quote_permission, photo_permission)
+    VALUES (${b.id}, ${star(s.overall)}, ${star(s.service)}, ${star(s.value)}, ${star(s.cleanliness)}, ${star(s.delivery)}, ${star(s.communication)}, ${star(s.accuracy)},
+      ${body.recommend || null}, ${body.improve || null}, ${body.highlight || null}, ${Boolean(body.quoteOk)}, ${Boolean(body.photoOk)})
+    ON CONFLICT (booking_id) DO UPDATE SET overall=EXCLUDED.overall, service=EXCLUDED.service, value=EXCLUDED.value,
+      cleanliness=EXCLUDED.cleanliness, delivery=EXCLUDED.delivery, communication=EXCLUDED.communication,
+      accuracy=EXCLUDED.accuracy, recommend=EXCLUDED.recommend, improve=EXCLUDED.improve, highlight=EXCLUDED.highlight,
+      quote_permission=EXCLUDED.quote_permission, photo_permission=EXCLUDED.photo_permission, created_at=now()`;
+  const summary = `Survey received: overall ${star(s.overall) ?? "–"}★ service ${star(s.service) ?? "–"} value ${star(s.value) ?? "–"} cleanliness ${star(s.cleanliness) ?? "–"} delivery ${star(s.delivery) ?? "–"} comms ${star(s.communication) ?? "–"} accuracy ${star(s.accuracy) ?? "–"} · recommend: ${body.recommend || "–"}`;
+  await logActivity(b.id, "system", summary, "Customer (survey)", [body.highlight && `Best: ${body.highlight}`, body.improve && `Improve: ${body.improve}`].filter(Boolean).join("\n") || null);
+  try {
+    await getResendClient().emails.send({
+      from: FROM_EMAIL, to: CONTACT_TO_EMAIL, replyTo: b.email,
+      subject: `Survey ${star(s.overall) ?? "–"}★ — ${b.ref} ${b.first_name} ${b.last_name}`,
+      html: renderNotificationEmail("Pickup-night survey response", {
+        Booking: b.ref, Name: `${b.first_name} ${b.last_name}`,
+        Overall: `${star(s.overall) ?? "–"} / 5`, Service: `${star(s.service) ?? "–"} / 5`,
+        Value: `${star(s.value) ?? "–"} / 5`, Cleanliness: `${star(s.cleanliness) ?? "–"} / 5`,
+        "Delivery & pickup": `${star(s.delivery) ?? "–"} / 5`, Communication: `${star(s.communication) ?? "–"} / 5`,
+        "As described": `${star(s.accuracy) ?? "–"} / 5`, Recommend: body.recommend || "",
+        "Best part": body.highlight || "", Improve: body.improve || "",
+        "Quote permission": body.quoteOk ? "Yes" : "No", "Photo permission": body.photoOk ? "Yes" : "No",
+      }),
+    });
+  } catch (err) { console.error("survey owner email failed", err); }
+  return NextResponse.json({ ok: true });
+}

@@ -41,11 +41,11 @@ export function renderNotificationEmail(title: string, fields: Record<string, st
   return `
   <div style="font-family:'Work Sans', Arial, sans-serif; background:#EFEBE1; padding:32px;">
     <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e4dfd1;">
-      <div style="background:#221812;padding:18px 24px;">
-        <img src="https://cedarsoak.co/logo-white.png" alt="Cedar Soak Co." width="170" height="100" style="display:block;width:170px;max-width:100%;height:auto;" />
+      <div style="background:#221812;padding:18px 24px;text-align:center;">
+        <img src="https://cedarsoak.co/logo-white.png" alt="Cedar Soak Co." width="170" height="100" style="display:block;width:170px;max-width:100%;height:auto;margin:0 auto;" />
       </div>
       <div style="padding:24px;">
-        <h2 style="margin:0 0 16px;color:#1E1712;font-size:18px;">${escapeHtml(title)}</h2>
+        <h2 style="margin:0 0 16px;color:#1E1712;font-size:18px;text-align:center;">${escapeHtml(title)}</h2>
         <table style="width:100%;border-collapse:collapse;">${rows}</table>
       </div>
     </div>

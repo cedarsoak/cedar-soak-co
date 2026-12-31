@@ -29,16 +29,16 @@ function renderCustomerEmail(opts: {
     .join("");
   const p = (t: string) => `<p style="margin:0 0 14px;color:#1E1712;font-size:15px;line-height:1.55;white-space:pre-line;">${esc(t)}</p>`;
   const cta = opts.cta
-    ? `<p style="margin:22px 0;"><a href="${esc(opts.cta.url)}" style="display:inline-block;background:#C97C3D;color:#221812;text-decoration:none;font-weight:600;padding:13px 26px;border-radius:100px;font-size:15px;">${esc(opts.cta.label)}</a></p>`
+    ? `<p style="margin:22px 0;text-align:center;"><a href="${esc(opts.cta.url)}" style="display:inline-block;background:#C97C3D;color:#221812;text-decoration:none;font-weight:600;padding:13px 26px;border-radius:100px;font-size:15px;">${esc(opts.cta.label)}</a></p>`
     : "";
   return `
   <div style="font-family:'Work Sans', Arial, sans-serif; background:#EFEBE1; padding:32px 16px;">
     <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e4dfd1;">
-      <div style="background:#221812;padding:18px 26px;">
-        <img src="https://cedarsoak.co/logo-white.png" alt="Cedar Soak Co." width="170" height="100" style="display:block;width:170px;max-width:100%;height:auto;" />
+      <div style="background:#221812;padding:18px 26px;text-align:center;">
+        <img src="https://cedarsoak.co/logo-white.png" alt="Cedar Soak Co." width="170" height="100" style="display:block;width:170px;max-width:100%;height:auto;margin:0 auto;" />
       </div>
       <div style="padding:28px 26px;">
-        <h2 style="margin:0 0 16px;color:#1E1712;font-size:21px;font-family:Georgia,serif;">${esc(opts.title)}</h2>
+        <h2 style="margin:0 0 16px;color:#1E1712;font-size:21px;font-family:Georgia,serif;text-align:center;">${esc(opts.title)}</h2>
         ${opts.intro.map(p).join("")}
         ${rows ? `<table style="width:100%;border-collapse:collapse;margin:8px 0 16px;border-top:1px solid #eee;">${rows}</table>` : ""}
         ${cta}
@@ -375,5 +375,24 @@ export async function sendCustomCustomerEmail(b: Booking, subject: string, body:
     html: renderCustomerEmail({ title: subject, intro: paragraphs }),
   });
   await logActivity(b.id, "email-out", `Custom email sent: ${subject}`, actor, body.slice(0, 300));
+  return ok;
+}
+
+export async function sendSurveyEmail(b: Booking, surveyUrl: string, overrideTo?: string): Promise<boolean> {
+  const subject = "How was your soak? Tell us in 60 seconds";
+  const ok = await send({
+    to: overrideTo ?? b.email,
+    subject: overrideTo ? `TEST — ${subject}` : subject,
+    html: renderCustomerEmail({
+      title: `How was your soak, ${b.firstName}?`,
+      intro: [
+        "Thanks for soaking with Cedar Soak. Pickup's done — now we'd love the honest version, good or bad. It takes about 60 seconds: tap the stars, tell us what to keep and what to fix.",
+        "Your answers go straight to Nick & Sarah and shape how we run the next delivery.",
+      ],
+      cta: { label: "Rate your soak ★", url: surveyUrl },
+      outro: ["— Nick & Sarah, Cedar Soak Co.", "937-604-6399"],
+    }),
+  });
+  if (!overrideTo) await logActivity(b.id, "email-out", `Survey email sent: ${subject}`, "System (pickup-night survey)");
   return ok;
 }
