@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useParams } from "next/navigation";
+import { surveyAverage } from "@/lib/survey-score";
 
 const CATS: [string, string, string][] = [
   ["service", "Service", "How we treated you, start to finish"],
@@ -32,7 +33,7 @@ function StaticStars({ value, label }: { value?: number; label: string }) {
       {[1, 2, 3, 4, 5].map((i) => (
         <span key={i} style={{ color: i <= n ? "#C97C3D" : "#D8D0BE" }}>★</span>
       ))}
-      <span style={{ fontSize: 13, color: "#5B5147", marginLeft: 6, letterSpacing: 0 }}>{n ? `${n}/5` : "—"}</span>
+      <span style={{ fontSize: 13, color: "#5B5147", marginLeft: 6, letterSpacing: 0 }}>{n ? `${n}/5` : "skipped"}</span>
     </span>
   );
 }
@@ -46,7 +47,12 @@ export default function SurveyPage() {
   const [quoteOk, setQuoteOk] = useState(false);
   const [photoOk, setPhotoOk] = useState(false);
   const [state, setState] = useState<"form" | "sending" | "done" | "error">("form");
-  const set = (k: string) => (n: number) => setScores((s) => ({ ...s, [k]: n }));
+  const set = (k: string) => (n: number) => setScores((s) => {
+    const next = { ...s };
+    if (k !== "overall" && s[k] === n) delete next[k]; else next[k] = n;
+    return next;
+  });
+  const skip = (k: string) => setScores((s) => { const next = { ...s }; delete next[k]; return next; });
 
   async function submit() {
     setState("sending");
@@ -66,6 +72,7 @@ export default function SurveyPage() {
       <div style={{ background: "#221812", padding: "18px 26px", textAlign: "center" }}><img src="/logo-white.png" alt="Cedar Soak Co." width={170} style={{ display: "block", height: "auto", margin: "0 auto" }} /></div>
       <div style={body}>
         <h1 style={{ fontFamily: "Georgia,serif", fontSize: 24, textAlign: "center" }}>Thank you.</h1>
+        {(() => { const { average, answered, tier } = surveyAverage(scores); return average !== null ? <p style={{ textAlign: "center", color: "#5B5147" }}>{tier} · {average.toFixed(1)}/5 average across {answered} answered</p> : null; })()}
         <div style={{ margin: "18px 0" }}>
           {[["overall", "Overall"], ...CATS.map(([k, label]) => [k, label] as [string, string])].map(([k, label]) => (
             <div key={k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "9px 0", borderBottom: "1px solid #EFE9DB" }}>
@@ -91,8 +98,11 @@ export default function SurveyPage() {
         {CATS.map(([k, label, hint]) => (
           <div key={k} style={{ marginTop: 18 }}>
             <div style={{ fontWeight: 600 }}>{label}</div>
-            <div style={{ color: "#5B5147", fontSize: 13 }}>{hint}</div>
-            <Stars label={label} value={scores[k] ?? 0} onChange={set(k)} />
+            <div style={{ color: "#5B5147", fontSize: 13 }}>{hint} · optional</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <Stars label={label} value={scores[k] ?? 0} onChange={set(k)} />
+              {scores[k] ? <button type="button" onClick={() => skip(k)} style={{ background: "none", border: "none", color: "#8A7D6B", cursor: "pointer", fontSize: 13, textDecoration: "underline", padding: 4 }}>Skip</button> : <span style={{ color: "#8A7D6B", fontSize: 13 }}>skipped</span>}
+            </div>
           </div>
         ))}
         <h2 style={{ fontSize: 16, marginTop: 26 }}>Would you book again or recommend us?</h2>
