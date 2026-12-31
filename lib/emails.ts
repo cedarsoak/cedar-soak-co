@@ -34,8 +34,8 @@ function renderCustomerEmail(opts: {
   return `
   <div style="font-family:'Work Sans', Arial, sans-serif; background:#EFEBE1; padding:32px 16px;">
     <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e4dfd1;">
-      <div style="background:#221812;padding:22px 26px;">
-        <img src="https://cedarsoak.co/icon.png" alt="" width="34" height="34" style="display:inline-block;vertical-align:middle;margin-right:10px;" /><span style="color:#F5F1E8;font-size:19px;font-weight:600;font-family:Georgia,serif;vertical-align:middle;">Cedar Soak Co.</span>
+      <div style="background:#221812;padding:18px 26px;">
+        <img src="https://cedarsoak.co/logo-white.png" alt="Cedar Soak Co." width="170" height="100" style="display:block;width:170px;max-width:100%;height:auto;" />
       </div>
       <div style="padding:28px 26px;">
         <h2 style="margin:0 0 16px;color:#1E1712;font-size:21px;font-family:Georgia,serif;">${esc(opts.title)}</h2>
