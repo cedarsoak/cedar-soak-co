@@ -446,3 +446,135 @@ export async function sendBookingEmail(fd: FormData): Promise<void> {
   const ok = await sendCustomCustomerEmail(booking!, subject, body, actor);
   redirect(`/admin/bookings/${bookingId}?tab=activity&actor=${encodeURIComponent(actor)}&msg=${encodeURIComponent(ok ? "Email sent to customer." : "Email could not be sent — check Resend settings.")}`);
 }
+
+// ---------------------------------------------------------------------------
+// Clock in/out per booking (Nick's live time on a job)
+// ---------------------------------------------------------------------------
+
+import { activityLabel, formatMinutes, isTimeActivity, parseLocalInput } from "@/lib/time-tracking";
+
+const timeBack = (id: string, msg: string): never =>
+  redirect(`/admin/bookings/${id}?tab=time&msg=${encodeURIComponent(msg)}`);
+const timeErr = (id: string, msg: string): never =>
+  redirect(`/admin/bookings/${id}?tab=time&err=${encodeURIComponent(msg)}`);
+
+export async function clockIn(bookingId: string, fd: FormData): Promise<void> {
+  await requireAdmin();
+  const activity = s(fd, "activity", 40);
+  const actor = s(fd, "actor", 60) || "Nick";
+  if (!isTimeActivity(activity)) timeErr(bookingId, "Pick an activity to clock in.");
+  try {
+    await sql`
+      INSERT INTO booking_time_entries (booking_id, activity, actor)
+      VALUES (${bookingId}, ${activity}, ${actor})`;
+  } catch {
+    timeErr(bookingId, "Already clocked in on this booking — clock out first.");
+  }
+  timeBack(bookingId, `Clocked in: ${activityLabel(activity)}.`);
+}
+
+export async function clockOut(bookingId: string, fd: FormData): Promise<void> {
+  await requireAdmin();
+  const entryId = s(fd, "entryId", 60);
+  const rows = await sql`
+    UPDATE booking_time_entries SET ended_at = now(), updated_at = now()
+    WHERE id = ${entryId} AND booking_id = ${bookingId} AND ended_at IS NULL
+    RETURNING activity, started_at, ended_at`;
+  if (!rows[0]) timeErr(bookingId, "That entry is not running.");
+  const mins = (new Date(rows[0].ended_at).getTime() - new Date(rows[0].started_at).getTime()) / 60000;
+  timeBack(bookingId, `Clocked out: ${activityLabel(rows[0].activity)} · ${formatMinutes(mins)}.`);
+}
+
+export async function addManualTime(bookingId: string, fd: FormData): Promise<void> {
+  await requireAdmin();
+  const activity = s(fd, "activity", 40);
+  const start = parseLocalInput(s(fd, "startedAt", 30));
+  const end = parseLocalInput(s(fd, "endedAt", 30));
+  const note = s(fd, "note", 500) || null;
+  const actor = s(fd, "actor", 60) || "Nick";
+  if (!isTimeActivity(activity) || !start || !end) timeErr(bookingId, "Activity, start and end are required.");
+  if (end! <= start!) timeErr(bookingId, "End must be after start.");
+  await sql`
+    INSERT INTO booking_time_entries (booking_id, activity, started_at, ended_at, note, actor)
+    VALUES (${bookingId}, ${activity}, ${start!.toISOString()}, ${end!.toISOString()}, ${note}, ${actor})`;
+  timeBack(bookingId, `Time added: ${activityLabel(activity)} · ${formatMinutes((end!.getTime() - start!.getTime()) / 60000)}.`);
+}
+
+export async function updateTimeEntry(bookingId: string, fd: FormData): Promise<void> {
+  await requireAdmin();
+  const entryId = s(fd, "entryId", 60);
+  const activity = s(fd, "activity", 40);
+  const start = parseLocalInput(s(fd, "startedAt", 30));
+  const endRaw = s(fd, "endedAt", 30);
+  const end = endRaw ? parseLocalInput(endRaw) : null;
+  const note = s(fd, "note", 500) || null;
+  if (!entryId || !isTimeActivity(activity) || !start) timeErr(bookingId, "Activity and start are required.");
+  if (endRaw && !end) timeErr(bookingId, "End time could not be read.");
+  if (end && end <= start!) timeErr(bookingId, "End must be after start.");
+  try {
+    await sql`
+      UPDATE booking_time_entries
+      SET activity = ${activity}, started_at = ${start!.toISOString()},
+          ended_at = ${end ? end.toISOString() : null}, note = ${note}, updated_at = now()
+      WHERE id = ${entryId} AND booking_id = ${bookingId}`;
+  } catch {
+    timeErr(bookingId, "Another entry is already running on this booking.");
+  }
+  timeBack(bookingId, "Time entry updated.");
+}
+
+export async function deleteTimeEntry(bookingId: string, fd: FormData): Promise<void> {
+  await requireAdmin();
+  const entryId = s(fd, "entryId", 60);
+  await sql`DELETE FROM booking_time_entries WHERE id = ${entryId} AND booking_id = ${bookingId}`;
+  timeBack(bookingId, "Time entry deleted.");
+}
+
+// Mileage (odometer start/end per leg)
+import { isMileageLeg, legLabel } from "@/lib/time-tracking";
+
+function readMileage(fd: FormData) {
+  const leg = s(fd, "leg", 30);
+  const start = n(fd, "odometerStart");
+  const end = n(fd, "odometerEnd");
+  const drivenOn = s(fd, "drivenOn", 10);
+  const note = s(fd, "note", 500) || null;
+  const actor = s(fd, "actor", 60) || "Nick";
+  return { leg, start, end, drivenOn, note, actor };
+}
+
+export async function addMileage(bookingId: string, fd: FormData): Promise<void> {
+  await requireAdmin();
+  const m = readMileage(fd);
+  if (!isMileageLeg(m.leg) || m.start === null || m.end === null || !isIsoDate(m.drivenOn)) {
+    timeErr(bookingId, "Leg, odometer start/end and date are required.");
+  }
+  if (m.end! <= m.start!) timeErr(bookingId, "Odometer end must be higher than start.");
+  await sql`
+    INSERT INTO booking_mileage_entries (booking_id, leg, odometer_start, odometer_end, driven_on, note, actor)
+    VALUES (${bookingId}, ${m.leg}, ${m.start}, ${m.end}, ${m.drivenOn}, ${m.note}, ${m.actor})`;
+  timeBack(bookingId, `Mileage added: ${legLabel(m.leg)} · ${(m.end! - m.start!).toFixed(1)} mi.`);
+}
+
+export async function updateMileage(bookingId: string, fd: FormData): Promise<void> {
+  await requireAdmin();
+  const entryId = s(fd, "entryId", 60);
+  const m = readMileage(fd);
+  if (!entryId || !isMileageLeg(m.leg) || m.start === null || m.end === null || !isIsoDate(m.drivenOn)) {
+    timeErr(bookingId, "Leg, odometer start/end and date are required.");
+  }
+  if (m.end! <= m.start!) timeErr(bookingId, "Odometer end must be higher than start.");
+  await sql`
+    UPDATE booking_mileage_entries
+    SET leg = ${m.leg}, odometer_start = ${m.start}, odometer_end = ${m.end},
+        driven_on = ${m.drivenOn}, note = ${m.note}, updated_at = now()
+    WHERE id = ${entryId} AND booking_id = ${bookingId}`;
+  timeBack(bookingId, "Mileage updated.");
+}
+
+export async function deleteMileage(bookingId: string, fd: FormData): Promise<void> {
+  await requireAdmin();
+  const entryId = s(fd, "entryId", 60);
+  await sql`DELETE FROM booking_mileage_entries WHERE id = ${entryId} AND booking_id = ${bookingId}`;
+  timeBack(bookingId, "Mileage entry deleted.");
+}

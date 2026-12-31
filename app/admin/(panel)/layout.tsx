@@ -36,6 +36,7 @@ export default async function AdminPanelLayout({ children }: { children: React.R
             <NavBadgeLink href="/admin" label="Bookings" field="bookings" initialUnread={unreadBookings} exact />
             <Link href="/admin/bookings/new">+ New booking</Link>
             <Link href="/admin/availability">Block dates</Link>
+            <Link href="/admin/time">Time &amp; mileage</Link>
             <NavBadgeLink href="/admin/surveys" label="Surveys" field="surveys" initialUnread={unreadSurveys} />
             <a href="/" target="_blank" rel="noreferrer">
               View site ↗
