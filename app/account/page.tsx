@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 
 type SP = { msg?: string; err?: string; sent?: string; expired?: string; session_id?: string };
 
-const STATUS: Record<string, string> = { confirmed: "Confirmed", completed: "Completed", cancelled: "Cancelled" };
+const STATUS: Record<string, string> = { confirmed: "Confirmed", delivered: "Delivered", completed: "Completed", cancelled: "Cancelled" };
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
@@ -97,8 +97,8 @@ function SignIn({ sent, expired }: { sent?: string; expired: boolean }) {
 async function Account({ email }: { email: string }) {
   const bookings = await listBookingsForEmail(email);
   const today = todayIso();
-  const upcoming = bookings.filter((b) => b.status === "confirmed" && b.endDate >= today).reverse();
-  const past = bookings.filter((b) => !(b.status === "confirmed" && b.endDate >= today));
+  const upcoming = bookings.filter((b) => (b.status === "confirmed" || b.status === "delivered") && b.endDate >= today).reverse();
+  const past = bookings.filter((b) => !((b.status === "confirmed" || b.status === "delivered") && b.endDate >= today));
   const own = bookings.filter((b) => b.status !== "cancelled");
   const referralRef = [...own].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())[0]?.ref ?? null;
   const shareUrl = referralRef ? `${siteUrl()}/book?ref=${referralRef}` : null;

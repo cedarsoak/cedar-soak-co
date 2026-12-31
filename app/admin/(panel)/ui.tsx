@@ -8,6 +8,7 @@ export function Flash({ msg, err }: { msg?: string; err?: string }) {
 const STATUS_LABEL: Record<string, string> = {
   pending: "Awaiting payment",
   confirmed: "Confirmed",
+  delivered: "Delivered — waiting pickup",
   completed: "Completed",
   cancelled: "Cancelled",
   expired: "Expired",

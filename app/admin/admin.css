@@ -80,6 +80,7 @@
 .ad-badge.pending, .ad-badge.warn, .ad-badge.unpaid { background: #FBEBD6; color: #8A4B12; }
 .ad-badge.cancelled, .ad-badge.expired, .ad-badge.failed, .ad-badge.bad { background: #F7E4DF; color: #8B2A15; }
 .ad-badge.completed, .ad-badge.refunded { background: #E2E8EA; color: #2F4B52; }
+.ad-badge.delivered { background: #DDEBF7; color: #1D4E79; }
 .ad-badge.retained { background: #F1E1D0; color: #6E3C10; }
 
 /* key/value */
@@ -113,6 +114,7 @@
 .ad-ev.is-first { margin-left: 4px; border-radius: 5px 0 0 5px; font-weight: 600; }
 .ad-ev.is-last { margin-right: 4px; border-radius: 0 5px 5px 0; }
 .ad-ev.is-first.is-last { border-radius: 5px; }
+.ad-ev.is-delivered { background: rgba(47, 117, 181, 0.28); color: #173A5E !important; }
 .ad-ev.is-pending { background: repeating-linear-gradient(135deg, #FBEBD6 0 6px, #FFF6EA 6px 12px); }
 .ad-ev.is-blocked { background: #E4E0D6; color: var(--text-soft) !important; }
 .ad-ev:hover { filter: brightness(0.95); }
