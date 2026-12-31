@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
       from: FROM_EMAIL, to: CONTACT_TO_EMAIL, replyTo: b.email,
       subject: `${isTest ? "TEST " : ""}Survey ${star(s.overall) ?? "–"}★ — ${b.ref} ${b.first_name} ${b.last_name}`,
       html: renderNotificationEmail("Pickup-night survey response", {
-        Booking: b.ref, Name: `${b.first_name} ${b.last_name}`,
+        Submitted: new Date().toLocaleString("en-US",{timeZone:"America/New_York"})+" ET", Booking: b.ref, Name: `${b.first_name} ${b.last_name}`,
         Overall: `${star(s.overall) ?? "–"} / 5`, Service: `${star(s.service) ?? "–"} / 5`,
         Value: `${star(s.value) ?? "–"} / 5`, Cleanliness: `${star(s.cleanliness) ?? "–"} / 5`,
         "Delivery & pickup": `${star(s.delivery) ?? "–"} / 5`, Communication: `${star(s.communication) ?? "–"} / 5`,
@@ -52,5 +52,5 @@ export async function POST(req: NextRequest) {
       }),
     });
   } catch (err) { console.error("survey owner email failed", err); }
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, scores: { overall: star(s.overall), service: star(s.service), value: star(s.value), cleanliness: star(s.cleanliness), delivery: star(s.delivery), communication: star(s.communication), accuracy: star(s.accuracy) } });
 }
